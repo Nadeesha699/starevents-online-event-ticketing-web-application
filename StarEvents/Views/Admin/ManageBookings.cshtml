@@ -1,0 +1,1028 @@
+﻿
+@model List<StarEvents.Models.ManageBookingViewModel>
+
+@using StarEvents.Models
+
+@{
+    Layout = null;
+    ViewBag.Title = "Manage Bookings";
+
+    var stats = ViewBag.Statistics as BookingStatisticsViewModel;
+
+    string search = ViewBag.Search as string ?? "";
+    string selectedStatus = ViewBag.Status as string ?? "";
+
+    string role = Convert.ToString(Session["Role"] ?? "ADMIN").ToUpperInvariant();
+    string currentController = ViewContext.RouteData.Values["controller"] as string ?? "";
+    string currentAction = ViewContext.RouteData.Values["action"] as string ?? "";
+
+    Func<string, string, string> activeClass = (controller, action) =>
+        currentController.Equals(controller, StringComparison.OrdinalIgnoreCase) &&
+        currentAction.Equals(action, StringComparison.OrdinalIgnoreCase)
+            ? "active"
+            : "";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Manage Bookings | StarEvents</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet" />
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --sidebar-width: 260px;
+            --background: #f4f7fc;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            font-family: Arial, sans-serif;
+            color: #172b4d;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: #fff;
+            border-right: 1px solid #e5e7eb;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 0;
+            color: #475569;
+            z-index: 1050;
+            transition: transform .3s ease;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            height: 75px;
+            min-height: 75px;
+            padding: 0 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        .brand-logo {
+            text-decoration: none;
+            color: var(--primary);
+            font-size: 22px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            font-size: 27px;
+        }
+
+        .btn-close-sidebar {
+            border: 0;
+            background: transparent;
+            color: #64748b;
+            font-size: 21px;
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 22px 20px;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        .user-avatar {
+            width: 43px;
+            height: 43px;
+            min-width: 43px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #dbeafe;
+            color: var(--primary);
+            font-size: 21px;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 700;
+            max-width: 155px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-info small {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 15px 12px;
+            overflow-y: auto;
+        }
+
+        .sidebar-label {
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 15px 12px 8px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 5px;
+            border-radius: 9px;
+            color: #475569;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+            .sidebar-link i {
+                font-size: 18px;
+            }
+
+            .sidebar-link:hover {
+                background: #eff6ff;
+                color: var(--primary);
+            }
+
+            .sidebar-link.active {
+                background: var(--primary);
+                color: #fff;
+            }
+
+        .sidebar-bottom {
+            padding: 15px 12px;
+            border-top: 1px solid #eef0f4;
+        }
+
+        .logout-link:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            min-width: 0;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            gap: 15px;
+        }
+
+        .page-title {
+            font-size: 25px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        /* STATISTICS */
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
+            box-shadow: 0 3px 15px rgba(20, 40, 80, .05);
+            height: 100%;
+            transition: transform .2s ease;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-3px);
+            }
+
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .stat-number {
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #8190a7;
+        }
+
+        /* CONTENT CARD */
+
+        .content-card {
+            background: white;
+            border-radius: 13px;
+            padding: 23px;
+            box-shadow: 0 3px 15px rgba(20, 40, 80, .05);
+            margin-top: 25px;
+        }
+
+        .form-control,
+        .form-select {
+            border-color: #e0e7f0;
+            padding: 10px 13px;
+            border-radius: 8px;
+        }
+
+            .form-control:focus,
+            .form-select:focus {
+                border-color: #93c5fd;
+                box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .12);
+            }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+            .btn-primary:hover {
+                background: var(--primary-dark);
+                border-color: var(--primary-dark);
+            }
+
+        /* TABLE */
+
+        .table {
+            vertical-align: middle;
+            font-size: 13px;
+        }
+
+            .table thead th {
+                background: #f5f8fd;
+                color: #66758d;
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: .4px;
+                padding: 15px 12px;
+                white-space: nowrap;
+            }
+
+            .table td {
+                padding: 15px 12px;
+            }
+
+        /* BOOKING STATUS */
+
+        .status {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 6px 11px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .PENDING {
+            background: #fff4d6;
+            color: #a36b00;
+        }
+
+        .CONFIRMED {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .CANCELLED {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .EXPIRED {
+            background: #e5e7eb;
+            color: #4b5563;
+        }
+
+        .payment-success {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .payment-pending {
+            background: #fff4d6;
+            color: #a36b00;
+        }
+
+        .payment-failed {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .payment-default {
+            background: #e5e7eb;
+            color: #4b5563;
+        }
+
+        /* MOBILE */
+
+        .menu-toggle {
+            display: none;
+            background: #102b55;
+            color: white;
+            border: 0;
+            padding: 9px 13px;
+            border-radius: 8px;
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @@media (max-width: 767.98px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 260px;
+            }
+
+                .sidebar.show {
+                    transform: translateX(0);
+                }
+
+            .main-content {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .menu-toggle {
+                display: inline-block;
+            }
+
+            .sidebar-overlay {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, .45);
+                opacity: 0;
+                visibility: hidden;
+                transition: all .3s ease;
+                z-index: 1040;
+            }
+
+                .sidebar-overlay.show {
+                    opacity: 1;
+                    visibility: visible;
+                }
+
+            .page-title {
+                font-size: 21px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+        }
+
+        @@media (max-width: 420px) {
+            .main-content {
+                padding: 13px;
+            }
+
+            .content-card {
+                padding: 15px;
+            }
+
+            .stat-card {
+                padding: 16px;
+            }
+
+            .stat-number {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- SIDEBAR -->
+
+    <aside id="sidebar" class="sidebar">
+
+        <div class="sidebar-header">
+
+            <a href="@Url.Action("Index", "Admin")" class="brand-logo">
+                <span class="brand-icon">
+                    <i class="bi bi-ticket-perforated-fill"></i>
+                </span>
+                <span>StarEvents</span>
+            </a>
+
+            <button type="button"
+                    class="btn-close-sidebar d-md-none"
+                    id="closeSidebar"
+                    aria-label="Close sidebar">
+                <i class="bi bi-x-lg"></i>
+            </button>
+
+        </div>
+
+        <div class="sidebar-user">
+
+            <div class="user-avatar">
+                <i class="bi bi-person-fill"></i>
+            </div>
+
+            <div class="user-info">
+                <div class="user-name">
+                    @(Session["FullName"] ?? "User")
+                </div>
+                <small>@role</small>
+            </div>
+
+        </div>
+
+        <nav class="sidebar-nav">
+
+            @if (role == "ADMIN")
+            {
+                <div class="sidebar-label">MAIN MENU</div>
+
+                <a href="@Url.Action("Index", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "Index")">
+                    <i class="bi bi-grid-1x2"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <div class="sidebar-label">MANAGEMENT</div>
+
+                <a href="@Url.Action("ManageUsers", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "ManageUsers")">
+                    <i class="bi bi-people"></i>
+                    <span>Manage Users</span>
+                </a>
+
+                <a href="@Url.Action("ManageEvents", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "ManageEvents")">
+                    <i class="bi bi-calendar-event"></i>
+                    <span>Manage Events</span>
+                </a>
+
+                <a href="@Url.Action("ManageVenues", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "ManageVenues")">
+                    <i class="bi bi-building"></i>
+                    <span>Manage Venues</span>
+                </a>
+
+                <a href="@Url.Action("ManageBookings", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "ManageBookings")">
+                    <i class="bi bi-ticket-perforated"></i>
+                    <span>Bookings</span>
+                </a>
+
+                <a href="@Url.Action("ManagePayments", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "ManagePayments")">
+                    <i class="bi bi-credit-card"></i>
+                    <span>Payments</span>
+                </a>
+
+                <a href="@Url.Action("ManageDiscounts", "Admin")"
+                   class="sidebar-link @activeClass( "Admin", "ManageDiscounts")">
+                    <i class="bi bi-percent"></i>
+                    <span>Manage Discounts</span>
+                </a>
+
+                <a href="@Url.Action("ManageLoyaltyPoints", "Admin")"
+                   class="sidebar-link @activeClass( "Admin", "ManageLoyaltyPoints")">
+                    <i class="bi bi-award"></i>
+                    <span>Loyalty Points</span>
+                </a>
+
+
+                <a href="@Url.Action("LoyaltyTransactions", "Admin")"
+                   class="sidebar-link @activeClass( "Admin", "LoyaltyTransactions")">
+                    <i class="bi bi-clock-history"></i>
+                    <span>Loyalty Transactions</span>
+                </a>
+
+
+                <a href="@Url.Action("LoyaltySettings", "Admin")"
+                   class="sidebar-link @activeClass( "Admin", "LoyaltySettings")">
+                    <i class="bi bi-gear"></i>
+                    <span>Loyalty Settings</span>
+                </a>
+
+
+                <div class="sidebar-label">REPORTS</div>
+
+                <a href="@Url.Action("Reports", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "Reports")">
+                    <i class="bi bi-bar-chart"></i>
+                    <span>Reports</span>
+                </a>
+
+                <div class="sidebar-label">PROFILE</div>
+
+                <a href="@Url.Action("AdminProfile", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "AdminProfile")">
+                    <i class="bi bi-person-circle"></i>
+                    <span>My Profile</span>
+                </a>
+            }
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <a href="@Url.Action("Logout", "Account")"
+               class="sidebar-link logout-link">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <button type="button"
+                        class="menu-toggle"
+                        id="menuToggle"
+                        aria-label="Open menu">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+
+                <div>
+                    <h2 class="page-title">Manage Bookings</h2>
+                    <p class="subtitle">
+                        View and manage customer ticket bookings
+                    </p>
+                </div>
+
+            </div>
+
+
+        </div>
+
+        <!-- ALERT MESSAGES -->
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- STATISTICS -->
+
+        <div class="row g-3">
+
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-primary-subtle text-primary">
+                        <i class="bi bi-ticket-perforated"></i>
+                    </div>
+                    <div class="stat-number">
+                        @(stats == null ? 0 : stats.TotalBookings)
+                    </div>
+                    <div class="stat-label">Total Bookings</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-warning-subtle text-warning">
+                        <i class="bi bi-clock"></i>
+                    </div>
+                    <div class="stat-number">
+                        @(stats == null ? 0 : stats.PendingBookings)
+                    </div>
+                    <div class="stat-label">Pending Bookings</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-success-subtle text-success">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div class="stat-number">
+                        @(stats == null ? 0 : stats.ConfirmedBookings)
+                    </div>
+                    <div class="stat-label">Confirmed Bookings</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-danger-subtle text-danger">
+                        <i class="bi bi-x-circle"></i>
+                    </div>
+                    <div class="stat-number">
+                        @(stats == null ? 0 : stats.CancelledBookings)
+                    </div>
+                    <div class="stat-label">Cancelled Bookings</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- BOOKINGS TABLE -->
+
+        <div class="content-card">
+
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+
+                <div>
+                    <h5 class="fw-bold mb-1">All Bookings</h5>
+                    <small class="text-secondary">
+                        Review customer booking records
+                    </small>
+                </div>
+
+                <span class="badge bg-primary-subtle text-primary p-2">
+                    @(Model == null ? 0 : Model.Count) Records
+                </span>
+
+            </div>
+
+            <!-- SEARCH AND FILTER -->
+
+
+            <form method="get"
+                  action="@Url.Action("ManageBookings", "Admin")"
+                  class="row g-2 mb-4 align-items-center">
+
+                <div class="col-12 col-md-6">
+                    <div class="input-group">
+
+                        <span class="input-group-text bg-white">
+                            <i class="bi bi-search text-secondary"></i>
+                        </span>
+
+                        <input type="text"
+                               name="search"
+                               class="form-control"
+                               placeholder="Search reference, customer or email..."
+                               value="@search" />
+
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <select name="status" class="form-select">
+
+                        <option value="">All Booking Statuses</option>
+
+                        <option value="PENDING"
+                                @(selectedStatus == "PENDING" ? "selected" : "")>
+                            Pending
+                        </option>
+
+                        <option value="CONFIRMED"
+                                @(selectedStatus == "CONFIRMED" ? "selected" : "")>
+                            Confirmed
+                        </option>
+
+                        <option value="CANCELLED"
+                                @(selectedStatus == "CANCELLED" ? "selected" : "")>
+                            Cancelled
+                        </option>
+
+                        <option value="EXPIRED"
+                                @(selectedStatus == "EXPIRED" ? "selected" : "")>
+                            Expired
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-3 d-flex gap-2">
+
+                    <button type="submit" class="btn btn-primary flex-fill">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+
+                    <a href="@Url.Action("ManageBookings", "Admin")"
+                       class="btn btn-outline-secondary"
+                       title="Reset filters">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </a>
+
+                </div>
+
+            </form>
+
+
+            <!-- TABLE -->
+
+            <div class="table-responsive">
+
+                <table class="table table-hover">
+
+                    <thead>
+                        <tr>
+                            <th>Booking</th>
+                            <th>Customer</th>
+                            <th>Booking Date</th>
+                            <th>Final Amount</th>
+                            <th>Booking Status</th>
+                            <th>Payment</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model != null && Model.Count > 0)
+                        {
+                            foreach (var booking in Model)
+                            {
+                                string bookingStatus =
+                                    (booking.BookingStatus ?? "").ToUpperInvariant();
+
+                                string paymentStatus =
+                                    (booking.PaymentStatus ?? "").ToUpperInvariant();
+
+                                string paymentClass =
+                                    paymentStatus == "SUCCESS"
+                                        ? "payment-success"
+                                        : paymentStatus == "FAILED"
+                                            ? "payment-failed"
+                                            : paymentStatus == "PENDING"
+                                                ? "payment-pending"
+                                                : "payment-default";
+
+                                <tr>
+
+                                    <td>
+                                        <div class="fw-bold">
+                                            @booking.BookingReference
+                                        </div>
+                                        <small class="text-secondary">
+                                            ID: @booking.BookingID
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        <div class="fw-semibold">
+                                            @booking.CustomerName
+                                        </div>
+                                        <small class="text-secondary">
+                                            @booking.CustomerEmail
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        @booking.BookingDate.ToString("dd MMM yyyy")
+                                        <br />
+                                        <small class="text-secondary">
+                                            @booking.BookingDate.ToString("hh:mm tt")
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            LKR @booking.FinalAmount.ToString("N2")
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        <span class="status @bookingStatus">
+                                            @booking.BookingStatus
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="status @paymentClass">
+                                            @(string.IsNullOrWhiteSpace(booking.PaymentStatus)
+                                                ? "UNKNOWN"
+                                                : booking.PaymentStatus)
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#bookingModal"
+                                                data-booking-id="@booking.BookingID">
+                                            <i class="bi bi-eye"></i> View
+                                        </button>
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="bi bi-ticket-perforated fs-1 text-secondary"></i>
+
+                                    <p class="mt-3 mb-1 fw-semibold">
+                                        No bookings found
+                                    </p>
+
+                                    <small class="text-secondary">
+                                        Try changing your search or filter.
+                                    </small>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="mt-3 text-secondary small">
+                Showing @(Model == null ? 0 : Model.Count) booking records
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- BOOKING DETAILS MODAL -->
+
+    <div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+
+            <div class="modal-content border-0 rounded-4">
+
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-ticket-perforated"></i>
+                        Booking Details
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body" id="bookingDetailsContent">
+
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary"></div>
+                        <p class="mt-2">Loading booking details...</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // MOBILE SIDEBAR
+
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("sidebarOverlay");
+        const menuToggle = document.getElementById("menuToggle");
+        const closeSidebar = document.getElementById("closeSidebar");
+
+        function openSidebar() {
+            sidebar.classList.add("show");
+            overlay.classList.add("show");
+        }
+
+        function hideSidebar() {
+            sidebar.classList.remove("show");
+            overlay.classList.remove("show");
+        }
+
+        menuToggle.addEventListener("click", openSidebar);
+        closeSidebar.addEventListener("click", hideSidebar);
+        overlay.addEventListener("click", hideSidebar);
+
+        // BOOKING DETAILS MODAL
+
+        const bookingModal = document.getElementById("bookingModal");
+
+        bookingModal.addEventListener("show.bs.modal", function (event) {
+
+            const button = event.relatedTarget;
+            const bookingID = button.getAttribute("data-booking-id");
+
+            const content = document.getElementById("bookingDetailsContent");
+
+            content.innerHTML =
+                '<div class="text-center py-4">' +
+                '<div class="spinner-border text-primary"></div>' +
+                '<p class="mt-2">Loading booking details...</p>' +
+                '</div>';
+
+            const detailsUrl =
+                '@Url.Action("BookingDetails", "Admin")' +
+                '?bookingID=' + encodeURIComponent(bookingID);
+
+            fetch(detailsUrl, {
+                method: "GET",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            })
+            .then(function (response) {
+
+                if (!response.ok) {
+                    throw new Error("Unable to load booking details.");
+                }
+
+                return response.text();
+            })
+            .then(function (html) {
+                content.innerHTML = html;
+            })
+            .catch(function () {
+
+                content.innerHTML =
+                    '<div class="alert alert-danger mb-0">' +
+                    '<i class="bi bi-exclamation-circle"></i> ' +
+                    'Unable to load booking details. Please try again.' +
+                    '</div>';
+            });
+        });
+
+        // Clear previous modal content after closing.
+
+        bookingModal.addEventListener("hidden.bs.modal", function () {
+            document.getElementById("bookingDetailsContent").innerHTML = "";
+        });
+    </script>
+
+</body>
+</html>

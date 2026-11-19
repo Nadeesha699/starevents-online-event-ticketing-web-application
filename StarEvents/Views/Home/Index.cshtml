@@ -1,0 +1,1140 @@
+﻿
+@{
+    ViewBag.Title = "StarEvents | Discover Events";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>StarEvents | Discover Events</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --blue: #2563eb;
+            --blue-dark: #123b91;
+            --navy: #081d43;
+            --blue-light: #eaf2ff;
+            --text: #172b4d;
+            --muted: #718096;
+            --border: #e7edf6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            background: #ffffff;
+        }
+
+        h1, h2, h3, h4, h5, .navbar-brand {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* NAVBAR */
+
+        .main-navbar {
+            background: rgba(255,255,255,.94);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(226,232,240,.8);
+            transition: .3s;
+        }
+
+        .navbar-brand {
+            font-size: 27px;
+            font-weight: 800;
+            color: var(--blue) !important;
+            letter-spacing: -.8px;
+        }
+
+        .brand-icon {
+            display: inline-grid;
+            place-items: center;
+            width: 39px;
+            height: 39px;
+            border-radius: 12px;
+            margin-right: 7px;
+            color: white;
+            background: linear-gradient(135deg, #2563eb, #60a5fa);
+            box-shadow: 0 5px 14px rgba(37,99,235,.25);
+        }
+
+        .navbar-nav .nav-link {
+            color: #53647d;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 10px 15px !important;
+            transition: .2s;
+        }
+
+            .navbar-nav .nav-link:hover,
+            .navbar-nav .nav-link.active {
+                color: var(--blue);
+            }
+
+        .btn-blue {
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 11px 23px;
+            font-weight: 700;
+            background: linear-gradient(120deg, #2563eb, #1d4ed8);
+            box-shadow: 0 7px 18px rgba(37,99,235,.22);
+            transition: .25s;
+        }
+
+            .btn-blue:hover {
+                color: white;
+                transform: translateY(-2px);
+                box-shadow: 0 10px 23px rgba(37,99,235,.32);
+            }
+
+        .btn-outline-blue {
+            border: 1.5px solid #c7d8fa;
+            color: var(--blue);
+            border-radius: 9px;
+            padding: 10px 22px;
+            font-weight: 700;
+            transition: .25s;
+        }
+
+            .btn-outline-blue:hover {
+                background: var(--blue-light);
+                border-color: var(--blue);
+                color: var(--blue-dark);
+            }
+
+        /* HERO */
+
+        .hero-section {
+            position: relative;
+            overflow: hidden;
+            color: white;
+            background: radial-gradient(circle at 82% 22%, rgba(96,165,250,.30), transparent 28%), radial-gradient(circle at 12% 90%, rgba(59,130,246,.22), transparent 32%), linear-gradient(125deg, #071a3b 0%, #103b83 48%, #1763d5 100%);
+        }
+
+            .hero-section::before {
+                content: "";
+                position: absolute;
+                width: 520px;
+                height: 520px;
+                border: 1px solid rgba(255,255,255,.10);
+                border-radius: 50%;
+                right: -160px;
+                top: -240px;
+                box-shadow: 0 0 0 55px rgba(255,255,255,.025), 0 0 0 110px rgba(255,255,255,.02);
+            }
+
+            .hero-section::after {
+                content: "";
+                position: absolute;
+                width: 260px;
+                height: 260px;
+                background: rgba(255,255,255,.045);
+                border-radius: 50%;
+                left: 35%;
+                bottom: -180px;
+                filter: blur(2px);
+            }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            padding-top: 85px;
+            padding-bottom: 90px;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 15px;
+            border: 1px solid rgba(255,255,255,.22);
+            background: rgba(255,255,255,.09);
+            border-radius: 50px;
+            color: #dbeafe;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+        }
+
+        .hero-title {
+            font-size: clamp(42px, 5.4vw, 67px);
+            font-weight: 800;
+            letter-spacing: -2.5px;
+            line-height: 1.08;
+            margin-top: 25px;
+            margin-bottom: 22px;
+        }
+
+            .hero-title span {
+                color: #93c5fd;
+            }
+
+        .hero-description {
+            max-width: 590px;
+            color: #c6d9f5;
+            font-size: 17px;
+            line-height: 1.85;
+        }
+
+        .hero-checks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 22px;
+            margin-top: 34px;
+            color: #dbeafe;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+            .hero-checks i {
+                color: #7dd3fc;
+                margin-right: 7px;
+                font-size: 16px;
+            }
+
+        /* HERO CARD */
+
+        .hero-card {
+            position: relative;
+            background: rgba(255,255,255,.97);
+            color: var(--text);
+            border-radius: 23px;
+            padding: 32px;
+            box-shadow: 0 25px 65px rgba(0,0,0,.24);
+            border: 1px solid rgba(255,255,255,.5);
+        }
+
+        .hero-card-icon {
+            width: 74px;
+            height: 74px;
+            display: grid;
+            place-items: center;
+            margin: auto;
+            border-radius: 22px;
+            background: linear-gradient(135deg,#dbeafe,#eff6ff);
+            color: #2563eb;
+            font-size: 34px;
+        }
+
+        .feature-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            margin-top: 13px;
+            background: #f8faff;
+            border: 1px solid #edf2fa;
+            border-radius: 13px;
+            transition: .25s;
+        }
+
+            .feature-row:hover {
+                background: #eff6ff;
+                transform: translateX(4px);
+            }
+
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            color: #2563eb;
+            background: #e4efff;
+            font-size: 21px;
+        }
+
+        .feature-row h6 {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .feature-row small {
+            color: #8090a5;
+            font-size: 12px;
+        }
+
+        /* QUICK STATS */
+
+        .stats-section {
+            position: relative;
+            z-index: 5;
+            margin-top: -32px;
+        }
+
+        .stats-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 35px rgba(20,50,100,.08);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 13px;
+        }
+
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: #eaf2ff;
+            color: var(--blue);
+            font-size: 21px;
+        }
+
+        .stat-number {
+            font-family: 'Outfit', sans-serif;
+            font-size: 23px;
+            font-weight: 800;
+            color: #15366e;
+        }
+
+        .stat-caption {
+            color: #8190a4;
+            font-size: 12px;
+        }
+
+        /* GENERAL SECTIONS */
+
+        .section-space {
+            padding-top: 90px;
+            padding-bottom: 90px;
+        }
+
+        .section-label {
+            display: inline-block;
+            color: var(--blue);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            font-size: clamp(30px, 4vw, 42px);
+            font-weight: 800;
+            letter-spacing: -1.2px;
+            color: #142e58;
+        }
+
+        .section-description {
+            color: #7b8ba2;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        /* CATEGORY CARDS */
+
+        .category-card {
+            height: 100%;
+            padding: 30px 22px;
+            border: 1px solid #e9eef7;
+            border-radius: 17px;
+            background: white;
+            text-align: center;
+            transition: .3s;
+        }
+
+            .category-card:hover {
+                transform: translateY(-7px);
+                border-color: #c9dcff;
+                box-shadow: 0 16px 35px rgba(37,99,235,.10);
+            }
+
+        .category-icon {
+            width: 75px;
+            height: 75px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 20px;
+            border-radius: 21px;
+            background: linear-gradient(135deg,#e8f1ff,#f1f6ff);
+            color: #2563eb;
+            font-size: 32px;
+        }
+
+        .category-card h5 {
+            color: #1a345e;
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .category-card p {
+            color: #8290a4;
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* HOW IT WORKS */
+
+        .how-section {
+            background: linear-gradient(180deg,#f6f9ff,#edf4ff);
+        }
+
+        .step-card {
+            background: white;
+            border: 1px solid #e5edf9;
+            border-radius: 16px;
+            padding: 28px 23px;
+            height: 100%;
+            transition: .25s;
+        }
+
+            .step-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 13px 30px rgba(30,64,175,.08);
+            }
+
+        .step-number {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            color: white;
+            background: linear-gradient(135deg,#2563eb,#60a5fa);
+            border-radius: 14px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .step-card h5 {
+            font-weight: 800;
+            font-size: 17px;
+            color: #18345f;
+        }
+
+        .step-card p {
+            font-size: 13px;
+            line-height: 1.8;
+            color: #8190a4;
+            margin: 0;
+        }
+
+        /* ABOUT */
+
+        .about-visual {
+            position: relative;
+            min-height: 360px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 23px;
+            background: radial-gradient(circle at 75% 20%, rgba(147,197,253,.55), transparent 25%), linear-gradient(140deg,#0b2553,#1d5dc4);
+        }
+
+        .about-main-icon {
+            width: 150px;
+            height: 150px;
+            display: grid;
+            place-items: center;
+            border-radius: 40px;
+            background: rgba(255,255,255,.13);
+            border: 1px solid rgba(255,255,255,.23);
+            color: white;
+            font-size: 80px;
+            transform: rotate(-8deg);
+        }
+
+        .about-floating {
+            position: absolute;
+            background: white;
+            color: #1d3c70;
+            padding: 13px 17px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 800;
+            box-shadow: 0 12px 30px rgba(0,0,0,.15);
+        }
+
+            .about-floating.one {
+                top: 35px;
+                left: 25px;
+            }
+
+            .about-floating.two {
+                bottom: 35px;
+                right: 25px;
+            }
+
+        .about-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 25px;
+        }
+
+            .about-list li {
+                margin-bottom: 15px;
+                color: #536781;
+                font-size: 14px;
+            }
+
+            .about-list i {
+                color: #2563eb;
+                margin-right: 10px;
+            }
+
+        /* CTA */
+
+        .cta-section {
+            padding: 65px 0;
+            background: radial-gradient(circle at 90% 20%,rgba(96,165,250,.22),transparent 25%), linear-gradient(115deg,#0a2049,#174b9e 70%,#2563eb);
+            color: white;
+        }
+
+            .cta-section h2 {
+                font-size: clamp(28px,4vw,39px);
+                font-weight: 800;
+            }
+
+            .cta-section p {
+                color: #d0e1fb;
+                font-size: 15px;
+            }
+
+        .btn-white {
+            background: white;
+            color: #1d4ed8;
+            border-radius: 9px;
+            padding: 13px 25px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+            .btn-white:hover {
+                background: #eaf2ff;
+                color: #123b91;
+                transform: translateY(-2px);
+            }
+
+        /* FOOTER */
+
+        .footer {
+            background: #071a39;
+            color: white;
+            padding: 55px 0 22px;
+        }
+
+        .footer-brand {
+            font-family: 'Outfit', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .footer-description {
+            color: #a9bdd9;
+            font-size: 13px;
+            line-height: 1.8;
+            max-width: 340px;
+        }
+
+        .footer-heading {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 19px;
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+        }
+
+            .footer-links li {
+                margin-bottom: 12px;
+            }
+
+            .footer-links a {
+                color: #a9bdd9;
+                font-size: 13px;
+                transition: .2s;
+            }
+
+                .footer-links a:hover {
+                    color: white;
+                }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,.12);
+            margin-top: 38px;
+            padding-top: 22px;
+            color: #91a8c8;
+            font-size: 12px;
+        }
+
+        @@media(max-width:991px) {
+            .hero-content {
+                padding-top: 65px;
+                padding-bottom: 65px;
+            }
+
+            .hero-card {
+                max-width: 570px;
+                margin: 30px auto 0;
+            }
+
+            .stats-section {
+                margin-top: 25px;
+            }
+        }
+
+        @@media(max-width:767px) {
+            .hero-title {
+                letter-spacing: -1.5px;
+            }
+
+            .hero-checks {
+                gap: 13px;
+                flex-direction: column;
+            }
+
+            .section-space {
+                padding-top: 65px;
+                padding-bottom: 65px;
+            }
+
+            .stats-card {
+                padding: 18px 8px;
+            }
+
+            .stat-item {
+                justify-content: flex-start;
+                padding: 10px;
+            }
+
+            .about-visual {
+                min-height: 290px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="navbar navbar-expand-lg navbar-light main-navbar sticky-top">
+        <div class="container py-2">
+
+            <a class="navbar-brand" href="@Url.Action("Index", "Home")">
+                <span class="brand-icon">
+                    <i class="bi bi-ticket-perforated-fill"></i>
+                </span>
+                StarEvents
+            </a>
+
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+
+                <ul class="navbar-nav mx-auto gap-lg-2">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="@Url.Action("Index", "Home")">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#categories">Categories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#how-it-works">How It Works</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About Us</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex flex-column flex-lg-row gap-2 mt-3 mt-lg-0">
+                    <a href="@Url.Action("Login", "Account")"
+                       class="btn btn-outline-blue">
+                        Login
+                    </a>
+
+                    <a href="@Url.Action("Register", "Account")"
+                       class="btn btn-blue">
+                        Get Started <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+        <div class="container hero-content">
+
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-7">
+
+                    <div class="hero-tag">
+                        <i class="bi bi-stars"></i>
+                        DISCOVER SOMETHING AMAZING
+                    </div>
+
+                    <h1 class="hero-title">
+                        Discover Events.<br />
+                        <span>Collect Moments.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        Your next unforgettable experience is just a few clicks away.
+                        Explore exciting events, book tickets with ease and enjoy
+                        every moment with StarEvents.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-3 mt-4">
+
+                        <a href="#categories" class="btn btn-white btn-lg">
+                            Explore Events
+                            <i class="bi bi-arrow-right ms-2"></i>
+                        </a>
+
+                        <a href="@Url.Action("Register", "Account")"
+                           class="btn btn-outline-light btn-lg px-4">
+                            Join StarEvents
+                        </a>
+
+                    </div>
+
+                    <div class="hero-checks">
+                        <span><i class="bi bi-check-circle-fill"></i> Easy ticket booking</span>
+                        <span><i class="bi bi-shield-check"></i> Secure payments</span>
+                        <span><i class="bi bi-qr-code"></i> Digital e-tickets</span>
+                    </div>
+
+                </div>
+
+
+                <div class="col-lg-5">
+
+                    <div class="hero-card">
+
+                        <div class="text-center mb-4">
+                            <div class="hero-card-icon mb-3">
+                                <i class="bi bi-ticket-perforated-fill"></i>
+                            </div>
+
+                            <h3 class="fw-bold mb-2">Your next event awaits!</h3>
+
+                            <p class="text-secondary small mb-0">
+                                Discover, book and experience more.
+                            </p>
+                        </div>
+
+                        <div class="feature-row">
+                            <div class="feature-icon">
+                                <i class="bi bi-search"></i>
+                            </div>
+                            <div>
+                                <h6>Discover Events</h6>
+                                <small>Explore experiences that match your interests.</small>
+                            </div>
+                        </div>
+
+                        <div class="feature-row">
+                            <div class="feature-icon">
+                                <i class="bi bi-credit-card"></i>
+                            </div>
+                            <div>
+                                <h6>Book Your Tickets</h6>
+                                <small>Choose your ticket type and book online.</small>
+                            </div>
+                        </div>
+
+                        <div class="feature-row">
+                            <div class="feature-icon">
+                                <i class="bi bi-qr-code-scan"></i>
+                            </div>
+                            <div>
+                                <h6>Get Digital Tickets</h6>
+                                <small>Access your QR-coded tickets easily.</small>
+                            </div>
+                        </div>
+
+                        <div class="feature-row">
+                            <div class="feature-icon">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+                            <div>
+                                <h6>Enjoy the Experience</h6>
+                                <small>Arrive ready and enjoy your event.</small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- QUICK INFORMATION -->
+    <section class="stats-section">
+        <div class="container">
+
+            <div class="stats-card">
+                <div class="row g-3">
+
+                    <div class="col-6 col-lg-3">
+                        <div class="stat-item">
+                            <div class="stat-icon"><i class="bi bi-calendar-event"></i></div>
+                            <div>
+                                <div class="stat-number">Events</div>
+                                <div class="stat-caption">Discover experiences</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="stat-item">
+                            <div class="stat-icon"><i class="bi bi-ticket-perforated"></i></div>
+                            <div>
+                                <div class="stat-number">Tickets</div>
+                                <div class="stat-caption">Convenient booking</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="stat-item">
+                            <div class="stat-icon"><i class="bi bi-qr-code"></i></div>
+                            <div>
+                                <div class="stat-number">E-Tickets</div>
+                                <div class="stat-caption">Digital access</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="stat-item">
+                            <div class="stat-icon"><i class="bi bi-shield-check"></i></div>
+                            <div>
+                                <div class="stat-number">Secure</div>
+                                <div class="stat-caption">Reliable booking process</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- CATEGORIES -->
+    <section class="section-space" id="categories">
+        <div class="container">
+
+            <div class="text-center mb-5">
+                <span class="section-label">Explore Your Interests</span>
+
+                <h2 class="section-title mt-3">
+                    Find Events You'll Love
+                </h2>
+
+                <p class="section-description mt-3">
+                    From live performances to professional gatherings,
+                    discover experiences for every interest.
+                </p>
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="category-card">
+                        <div class="category-icon">
+                            <i class="bi bi-music-note-beamed"></i>
+                        </div>
+                        <h5>Music & Concerts</h5>
+                        <p>Enjoy live music, concerts and unforgettable performances.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="category-card">
+                        <div class="category-icon">
+                            <i class="bi bi-mask"></i>
+                        </div>
+                        <h5>Arts & Theatre</h5>
+                        <p>Discover theatre, art exhibitions and cultural experiences.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="category-card">
+                        <div class="category-icon">
+                            <i class="bi bi-briefcase"></i>
+                        </div>
+                        <h5>Business</h5>
+                        <p>Connect through conferences, workshops and networking events.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="category-card">
+                        <div class="category-icon">
+                            <i class="bi bi-trophy"></i>
+                        </div>
+                        <h5>Sports</h5>
+                        <p>Experience exciting sports events and competitions.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- HOW IT WORKS -->
+    <section class="how-section section-space" id="how-it-works">
+        <div class="container">
+
+            <div class="text-center mb-5">
+                <span class="section-label">Simple & Convenient</span>
+                <h2 class="section-title mt-3">How StarEvents Works</h2>
+                <p class="section-description mt-3">
+                    Your journey from discovering an event to attending it is simple.
+                </p>
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="step-card">
+                        <div class="step-number">01</div>
+                        <h5>Create an Account</h5>
+                        <p>Register with StarEvents to access your personal ticketing account.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="step-card">
+                        <div class="step-number">02</div>
+                        <h5>Discover Events</h5>
+                        <p>Explore published events and view their details, venues and ticket options.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="step-card">
+                        <div class="step-number">03</div>
+                        <h5>Book & Pay</h5>
+                        <p>Select your tickets, review your booking and complete the payment process.</p>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="step-card">
+                        <div class="step-number">04</div>
+                        <h5>Enjoy Your Event</h5>
+                        <p>Access your digital e-tickets and present your QR code at the event.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- ABOUT -->
+    <section class="section-space" id="about">
+        <div class="container">
+
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-6">
+
+                    <div class="about-visual">
+                        <div class="about-floating one">
+                            <i class="bi bi-ticket-perforated-fill text-primary me-2"></i>
+                            Easy Booking
+                        </div>
+
+                        <div class="about-main-icon">
+                            <i class="bi bi-stars"></i>
+                        </div>
+
+                        <div class="about-floating two">
+                            <i class="bi bi-qr-code text-primary me-2"></i>
+                            Digital E-Tickets
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="col-lg-6">
+
+                    <span class="section-label">About StarEvents</span>
+
+                    <h2 class="section-title mt-3">
+                        Your Events.<br />
+                        <span class="text-primary">Your Experiences.</span>
+                    </h2>
+
+                    <p class="section-description mt-3">
+                        StarEvents is an online ticketing platform designed
+                        to connect event organizers and customers through
+                        a convenient booking experience.
+                    </p>
+
+                    <p class="section-description">
+                        Customers can discover events, select ticket types,
+                        make bookings and access digital e-tickets.
+                        Organizers can manage their events, ticket availability
+                        and booking information through their own portal.
+                    </p>
+
+                    <ul class="about-list">
+                        <li><i class="bi bi-check-circle-fill"></i> Convenient online ticket booking</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Event and ticket management</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Digital QR-coded e-tickets</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Dedicated customer and organizer portals</li>
+                    </ul>
+
+                    <a href="@Url.Action("Register", "Account")" class="btn btn-blue mt-2">
+                        Create Your Account
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- CALL TO ACTION -->
+    <section class="cta-section">
+        <div class="container">
+
+            <div class="row align-items-center g-4">
+
+                <div class="col-lg-8">
+                    <h2>Ready to discover your next experience?</h2>
+                    <p class="mb-0 mt-3">
+                        Join StarEvents and start exploring exciting events and experiences.
+                    </p>
+                </div>
+
+                <div class="col-lg-4 text-lg-end">
+                    <a href="@Url.Action("Register", "Account")" class="btn btn-white">
+                        Get Started Today
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+
+            <div class="row g-4">
+
+                <div class="col-lg-5">
+                    <div class="footer-brand">
+                        <i class="bi bi-ticket-perforated-fill text-info me-2"></i>
+                        StarEvents
+                    </div>
+
+                    <p class="footer-description mt-3">
+                        Discover exciting events, book your tickets and
+                        make every experience memorable.
+                    </p>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <h6 class="footer-heading">Quick Links</h6>
+                    <ul class="footer-links">
+                        <li><a href="@Url.Action("Index", "Home")">Home</a></li>
+                        <li><a href="#categories">Categories</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#about">About Us</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <h6 class="footer-heading">Account</h6>
+                    <ul class="footer-links">
+                        <li><a href="@Url.Action("Login", "Account")">Login</a></li>
+                        <li><a href="@Url.Action("Register", "Account")">Register</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3">
+                    <h6 class="footer-heading">Our Platform</h6>
+                    <ul class="footer-links">
+                        <li><a href="#categories">Discover Events</a></li>
+                        <li><a href="#how-it-works">Online Booking</a></li>
+                        <li><a href="#about">Digital E-Tickets</a></li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom d-flex flex-column flex-md-row justify-content-between gap-2">
+                <span>© @DateTime.Now.Year StarEvents. All rights reserved.</span>
+                <span>Discover. Book. Experience.</span>
+            </div>
+
+        </div>
+    </footer>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,1019 @@
+﻿
+@using System.Linq
+@model StarEvents.Models.AdminLoyaltyViewModel
+
+@{
+    Layout = null;
+    ViewBag.Title = "Manage Loyalty Points";
+
+    string role = (Session["Role"] ?? "").ToString();
+    string currentController = ViewContext.RouteData.Values["controller"].ToString();
+    string currentAction = ViewContext.RouteData.Values["action"].ToString();
+
+    Func<string, string, string> activeClass = (controller, action) =>
+        currentController.Equals(controller, StringComparison.OrdinalIgnoreCase) &&
+        currentAction.Equals(action, StringComparison.OrdinalIgnoreCase)
+            ? "active"
+            : "";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Manage Loyalty Points | StarEvents</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --sidebar-width: 260px;
+            --background: #f5f8ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--background);
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: var(--sidebar-width);
+            min-width: var(--sidebar-width);
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            flex-shrink: 0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border-right: 1px solid #e5e7eb;
+            z-index: 1050;
+        }
+
+        .sidebar-header {
+            height: 75px;
+            min-height: 75px;
+            padding: 0 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        .brand-logo {
+            text-decoration: none;
+            color: var(--primary);
+            font-size: 22px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            font-size: 27px;
+        }
+
+        .btn-close-sidebar {
+            border: 0;
+            background: transparent;
+            color: #64748b;
+            font-size: 21px;
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 22px 20px;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        .user-avatar {
+            width: 43px;
+            height: 43px;
+            min-width: 43px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #dbeafe;
+            color: var(--primary);
+            font-size: 21px;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 700;
+            max-width: 155px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-info small {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 15px 12px;
+            overflow-y: auto;
+        }
+
+        .sidebar-label {
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 15px 12px 8px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 5px;
+            border-radius: 9px;
+            color: #475569;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+            .sidebar-link i {
+                font-size: 18px;
+            }
+
+            .sidebar-link:hover {
+                background: #eff6ff;
+                color: var(--primary);
+            }
+
+            .sidebar-link.active {
+                background: var(--primary);
+                color: #fff;
+            }
+
+        .sidebar-bottom {
+            padding: 15px 12px;
+            border-top: 1px solid #eef0f4;
+        }
+
+        .logout-link:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* MOBILE NAVBAR */
+
+        .mobile-navbar {
+            position: relative;
+            z-index: 1030;
+        }
+
+        /* SIDEBAR OVERLAY */
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        /* MAIN CONTENT */
+
+        main {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .main {
+            max-width: 1450px;
+            margin: 35px auto;
+            padding: 0 25px;
+        }
+
+        .page-title {
+            font-size: 25px;
+            font-weight: 800;
+            color: #172b4d;
+            margin: 0;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        /* STATISTICS */
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e8edf4;
+            border-radius: 13px;
+            padding: 22px;
+            height: 100%;
+            box-shadow: 0 3px 12px rgba(20, 40, 80, .04);
+            transition: transform .2s ease;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-3px);
+            }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eaf2ff;
+            color: #175cd3;
+            font-size: 21px;
+            margin-bottom: 15px;
+        }
+
+        .stat-number {
+            font-size: 27px;
+            font-weight: 800;
+            color: #172b4d;
+        }
+
+        /* CONTENT CARD */
+
+        .content-card {
+            background: white;
+            border: 1px solid #e8edf4;
+            border-radius: 13px;
+            padding: 23px;
+            margin-top: 25px;
+            box-shadow: 0 3px 12px rgba(20, 40, 80, .04);
+        }
+
+        /* TABLE */
+
+        .table thead th {
+            background: #f5f8fc;
+            color: #60708a;
+            font-size: 12px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            padding: 15px;
+        }
+
+        .table td {
+            padding: 15px;
+            vertical-align: middle;
+        }
+
+        .points {
+            color: #175cd3;
+            font-weight: 800;
+        }
+
+        /* CUSTOMER AVATAR */
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #eaf2ff;
+            color: #175cd3;
+            font-weight: bold;
+            margin-right: 9px;
+        }
+
+        /* BUTTONS */
+
+        .btn-primary {
+            background: #175cd3;
+            border-color: #175cd3;
+        }
+
+            .btn-primary:hover {
+                background: #1049ad;
+                border-color: #1049ad;
+            }
+
+        /* MODAL */
+
+        .modal-content {
+            box-shadow: 0 10px 35px rgba(15, 23, 42, .12);
+        }
+
+        /* FOOTER */
+
+        .page-footer {
+            color: #94a3b8;
+            font-size: 12px;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        /* RESPONSIVE SIDEBAR */
+
+        @@media (max-width: 767.98px) {
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: 260px;
+                min-width: 260px;
+                height: 100vh;
+                transform: translateX(-100%);
+                transition: transform .3s ease;
+            }
+
+                .sidebar.show {
+                    transform: translateX(0);
+                }
+
+            .sidebar-overlay {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, .45);
+                opacity: 0;
+                visibility: hidden;
+                transition: all .3s ease;
+                z-index: 1040;
+            }
+
+                .sidebar-overlay.show {
+                    opacity: 1;
+                    visibility: visible;
+                }
+
+            main {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .main {
+                margin-top: 22px;
+                padding: 0 12px;
+            }
+
+            .content-card {
+                padding: 14px;
+            }
+
+            .mobile-navbar {
+                display: flex;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- MOBILE NAVBAR -->
+    <nav class="navbar bg-white border-bottom shadow-sm px-3 d-md-none mobile-navbar">
+
+        <button type="button"
+                class="btn btn-outline-primary"
+                id="openSidebar"
+                aria-label="Open menu">
+            <i class="bi bi-list fs-4"></i>
+        </button>
+
+        <span class="fw-bold text-primary ms-3">StarEvents</span>
+
+        <span class="ms-auto small text-secondary">
+            @Session["FullName"]
+        </span>
+
+    </nav>
+
+    <!-- SIDEBAR OVERLAY -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <div class="d-flex flex-column flex-md-row">
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="sidebar">
+
+            <div class="sidebar-header">
+
+                <a href="@Url.Action("Index", "Admin")" class="brand-logo">
+                    <span class="brand-icon">
+                        <i class="bi bi-ticket-perforated-fill"></i>
+                    </span>
+                    <span>StarEvents</span>
+                </a>
+
+                <button type="button"
+                        class="btn-close-sidebar d-md-none"
+                        id="closeSidebar"
+                        aria-label="Close sidebar">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+
+            </div>
+
+            <!-- LOGGED-IN USER -->
+            <div class="sidebar-user">
+
+                <div class="user-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+
+                <div class="user-info">
+                    <div class="user-name">
+                        @(Session["FullName"] ?? "User")
+                    </div>
+                    <small>@role</small>
+                </div>
+
+            </div>
+
+            <!-- SIDEBAR NAVIGATION -->
+            <nav class="sidebar-nav">
+
+                @if (role == "ADMIN")
+                {
+                    <div class="sidebar-label">MAIN MENU</div>
+
+                    <a href="@Url.Action("Index", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "Index")">
+                        <i class="bi bi-grid-1x2"></i>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <div class="sidebar-label">MANAGEMENT</div>
+
+                    <a href="@Url.Action("ManageUsers", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManageUsers")">
+                        <i class="bi bi-people"></i>
+                        <span>Manage Users</span>
+                    </a>
+
+                    <a href="@Url.Action("ManageEvents", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManageEvents")">
+                        <i class="bi bi-calendar-event"></i>
+                        <span>Manage Events</span>
+                    </a>
+
+                    <a href="@Url.Action("ManageVenues", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManageVenues")">
+                        <i class="bi bi-building"></i>
+                        <span>Manage Venues</span>
+                    </a>
+
+                    <a href="@Url.Action("ManageBookings", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManageBookings")">
+                        <i class="bi bi-ticket-perforated"></i>
+                        <span>Bookings</span>
+                    </a>
+
+                    <a href="@Url.Action("ManagePayments", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManagePayments")">
+                        <i class="bi bi-credit-card"></i>
+                        <span>Payments</span>
+                    </a>
+
+                    <a href="@Url.Action("ManageDiscounts", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManageDiscounts")">
+                        <i class="bi bi-percent"></i>
+                        <span>Manage Discounts</span>
+                    </a>
+
+                    <a href="@Url.Action("ManageLoyaltyPoints", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManageLoyaltyPoints")">
+                        <i class="bi bi-award"></i>
+                        <span>Loyalty Points</span>
+                    </a>
+
+                    <a href="@Url.Action("LoyaltyTransactions", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "LoyaltyTransactions")">
+                        <i class="bi bi-clock-history"></i>
+                        <span>Loyalty Transactions</span>
+                    </a>
+
+                    <a href="@Url.Action("LoyaltySettings", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "LoyaltySettings")">
+                        <i class="bi bi-gear"></i>
+                        <span>Loyalty Settings</span>
+                    </a>
+
+                    <div class="sidebar-label">REPORTS</div>
+
+                    <a href="@Url.Action("Reports", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "Reports")">
+                        <i class="bi bi-bar-chart"></i>
+                        <span>Reports</span>
+                    </a>
+
+                    <div class="sidebar-label">PROFILE</div>
+
+                    <a href="@Url.Action("AdminProfile", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "AdminProfile")">
+                        <i class="bi bi-person-circle"></i>
+                        <span>My Profile</span>
+                    </a>
+                }
+
+            </nav>
+
+            <!-- LOGOUT -->
+            <div class="sidebar-bottom">
+
+                <a href="@Url.Action("Logout", "Account")"
+                   class="sidebar-link logout-link">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Logout</span>
+                </a>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main>
+
+            <div class="main">
+
+                <!-- PAGE HEADER -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+                    <div>
+                        <h3 class="page-title mb-1">
+                            Loyalty Points Management
+                        </h3>
+
+                        <p class="page-subtitle mb-0">
+                            Manage customer reward points and adjustments.
+                        </p>
+                    </div>
+
+                    <a href="@Url.Action("LoyaltyTransactions", "Admin")"
+                       class="btn btn-outline-primary">
+                        <i class="bi bi-clock-history"></i>
+                        Transaction History
+                    </a>
+
+                </div>
+
+                <!-- SUCCESS MESSAGE -->
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show">
+                        <i class="bi bi-check-circle me-2"></i>
+                        @TempData["Success"]
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert">
+                        </button>
+                    </div>
+                }
+
+                <!-- ERROR MESSAGE -->
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        @TempData["Error"]
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert">
+                        </button>
+                    </div>
+                }
+
+                <!-- STATISTICS -->
+                <div class="row g-3">
+
+                    <div class="col-md-3 col-6">
+                        <div class="stat-card">
+
+                            <div class="stat-icon">
+                                <i class="bi bi-people"></i>
+                            </div>
+
+                            <div class="text-muted small">
+                                Total Customers
+                            </div>
+
+                            <div class="stat-number">
+                                @Model.TotalCustomers
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-6">
+                        <div class="stat-card">
+
+                            <div class="stat-icon">
+                                <i class="bi bi-award"></i>
+                            </div>
+
+                            <div class="text-muted small">
+                                Points Issued
+                            </div>
+
+                            <div class="stat-number">
+                                @Model.TotalPointsIssued.ToString("N0")
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-6">
+                        <div class="stat-card">
+
+                            <div class="stat-icon">
+                                <i class="bi bi-arrow-down-circle"></i>
+                            </div>
+
+                            <div class="text-muted small">
+                                Points Redeemed
+                            </div>
+
+                            <div class="stat-number">
+                                @Model.TotalPointsRedeemed.ToString("N0")
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-6">
+                        <div class="stat-card">
+
+                            <div class="stat-icon">
+                                <i class="bi bi-wallet2"></i>
+                            </div>
+
+                            <div class="text-muted small">
+                                Current Points Balance
+                            </div>
+
+                            <div class="stat-number">
+                                @Model.TotalPointsBalance.ToString("N0")
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- CUSTOMER LOYALTY ACCOUNTS -->
+                <div class="content-card">
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+                        <div>
+                            <h5 class="fw-bold mb-1">
+                                Customer Loyalty Accounts
+                            </h5>
+
+                            <small class="text-muted">
+                                View customer reward balances and adjust points.
+                            </small>
+                        </div>
+
+                        <!-- SEARCH -->
+                        <form method="get"
+                              action="@Url.Action("ManageLoyaltyPoints", "Admin")"
+                              class="d-flex gap-2">
+
+                            <input type="text"
+                                   name="searchTerm"
+                                   value="@Model.SearchTerm"
+                                   class="form-control"
+                                   placeholder="Search customer..."
+                                   style="min-width:220px;" />
+
+                            <button class="btn btn-primary" type="submit">
+                                <i class="bi bi-search"></i>
+                            </button>
+
+                            <a href="@Url.Action("ManageLoyaltyPoints", "Admin")"
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-clockwise"></i>
+                            </a>
+
+                        </form>
+
+                    </div>
+
+                    <!-- CUSTOMER TABLE -->
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Customer ID</th>
+                                    <th>Points Earned</th>
+                                    <th>Points Redeemed</th>
+                                    <th>Available Balance</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                @if (Model.Customers != null && Model.Customers.Any())
+                                {
+                                    foreach (var customer in Model.Customers)
+                                    {
+                                        <tr>
+
+                                            <td>
+                                                <span class="avatar">
+                                                    @(string.IsNullOrEmpty(customer.FullName)
+                                                        ? "?"
+                                                        : customer.FullName.Substring(0, 1).ToUpper())
+                                                </span>
+
+                                                <span class="fw-semibold">
+                                                    @customer.FullName
+                                                </span>
+
+                                                <br />
+
+                                                <small class="text-muted ms-5">
+                                                    @customer.Email
+                                                </small>
+                                            </td>
+
+                                            <td>
+                                                #@customer.CustomerID
+                                            </td>
+
+                                            <td class="text-success fw-semibold">
+                                                +@customer.TotalEarned
+                                            </td>
+
+                                            <td class="text-danger fw-semibold">
+                                                @customer.TotalRedeemed
+                                            </td>
+
+                                            <td>
+                                                <span class="points">
+                                                    @customer.PointsBalance.ToString("N0")
+                                                    pts
+                                                </span>
+                                            </td>
+
+                                            <td class="text-end">
+
+                                                <!-- ADJUST BUTTON -->
+                                                <button type="button"
+                                                        class="btn btn-sm btn-primary"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#adjustModal"
+                                                        data-customer-id="@customer.CustomerID"
+                                                        data-customer-name="@customer.FullName">
+
+                                                    <i class="bi bi-pencil-square"></i>
+                                                    Adjust
+
+                                                </button>
+
+                                                <!-- TRANSACTION HISTORY -->
+                                                <a href="@Url.Action("LoyaltyTransactions", "Admin",
+                                                    new { searchTerm = customer.CustomerID })"
+                                                   class="btn btn-sm btn-outline-secondary"
+                                                   title="View transactions">
+
+                                                    <i class="bi bi-clock-history"></i>
+
+                                                </a>
+
+                                            </td>
+
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="6" class="text-center py-5">
+
+                                            <i class="bi bi-people fs-1 text-muted"></i>
+
+                                            <p class="text-muted mt-2 mb-0">
+                                                No customer loyalty accounts found.
+                                            </p>
+
+                                        </td>
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <!-- FOOTER -->
+                <div class="page-footer">
+                    © @DateTime.Now.Year StarEvents. All rights reserved.
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ADJUST POINTS MODAL -->
+    <div class="modal fade" id="adjustModal" tabindex="-1">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content border-0 rounded-4">
+
+                <form method="post"
+                      action="@Url.Action("AdjustLoyaltyPoints", "Admin")">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="modal-header">
+
+                        <h5 class="modal-title fw-bold">
+                            Adjust Customer Points
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal">
+                        </button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <input type="hidden"
+                               name="CustomerID"
+                               id="adjustCustomerID" />
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Customer
+                            </label>
+
+                            <input type="text"
+                                   id="adjustCustomerName"
+                                   class="form-control"
+                                   readonly />
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Adjustment Type
+                            </label>
+
+                            <select name="AdjustmentType"
+                                    class="form-select"
+                                    required>
+
+                                <option value="ADD">
+                                    Add Points
+                                </option>
+
+                                <option value="DEDUCT">
+                                    Deduct Points
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Points
+                            </label>
+
+                            <input type="number"
+                                   name="Points"
+                                   class="form-control"
+                                   min="1"
+                                   required />
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label fw-semibold">
+                                Reason
+                            </label>
+
+                            <textarea name="Description"
+                                      class="form-control"
+                                      rows="3"
+                                      maxlength="255"
+                                      placeholder="Enter the reason for adjustment..."
+                                      required></textarea>
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-light"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit" class="btn btn-primary">
+                            Save Adjustment
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+        // SIDEBAR
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("sidebarOverlay");
+        const openButton = document.getElementById("openSidebar");
+        const closeButton = document.getElementById("closeSidebar");
+
+        function openSidebar() {
+            sidebar.classList.add("show");
+            overlay.classList.add("show");
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove("show");
+            overlay.classList.remove("show");
+        }
+
+        if (openButton) {
+            openButton.addEventListener("click", openSidebar);
+        }
+
+        if (closeButton) {
+            closeButton.addEventListener("click", closeSidebar);
+        }
+
+        overlay.addEventListener("click", closeSidebar);
+
+
+        // ADJUST POINTS MODAL
+        const adjustModal = document.getElementById("adjustModal");
+
+        adjustModal.addEventListener("show.bs.modal", function (event) {
+
+            const button = event.relatedTarget;
+
+            document.getElementById("adjustCustomerID").value =
+                button.getAttribute("data-customer-id");
+
+            document.getElementById("adjustCustomerName").value =
+                button.getAttribute("data-customer-name");
+
+        });
+
+    </script>
+
+</body>
+</html>

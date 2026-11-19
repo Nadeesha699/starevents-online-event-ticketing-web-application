@@ -1,0 +1,913 @@
+﻿
+@model StarEvents.Models.AdminDiscountListViewModel
+
+@{
+    Layout = null;
+    ViewBag.Title = "Manage Discounts";
+
+    string role = (Session["Role"] ?? "").ToString();
+    string currentController = ViewContext.RouteData.Values["controller"].ToString();
+    string currentAction = ViewContext.RouteData.Values["action"].ToString();
+
+    Func<string, string, string> activeClass = (controller, action) =>
+        currentController.Equals(controller, StringComparison.OrdinalIgnoreCase) &&
+        currentAction.Equals(action, StringComparison.OrdinalIgnoreCase)
+            ? "active"
+            : "";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Manage Discounts | StarEvents</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --sidebar-width: 260px;
+            --background: #f5f8ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--background);
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: var(--sidebar-width);
+            min-width: var(--sidebar-width);
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            flex-shrink: 0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border-right: 1px solid #e5e7eb;
+            z-index: 1050;
+        }
+
+        .sidebar-header {
+            height: 75px;
+            min-height: 75px;
+            padding: 0 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        .brand-logo {
+            text-decoration: none;
+            color: var(--primary);
+            font-size: 22px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            font-size: 27px;
+        }
+
+        .btn-close-sidebar {
+            border: 0;
+            background: transparent;
+            color: #64748b;
+            font-size: 21px;
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 22px 20px;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        .user-avatar {
+            width: 43px;
+            height: 43px;
+            min-width: 43px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #dbeafe;
+            color: var(--primary);
+            font-size: 21px;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 700;
+            max-width: 155px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-info small {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 15px 12px;
+            overflow-y: auto;
+        }
+
+        .sidebar-label {
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 15px 12px 8px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 5px;
+            border-radius: 9px;
+            color: #475569;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+            .sidebar-link i {
+                font-size: 18px;
+            }
+
+            .sidebar-link:hover {
+                background: #eff6ff;
+                color: var(--primary);
+            }
+
+            .sidebar-link.active {
+                background: var(--primary);
+                color: #fff;
+            }
+
+        .sidebar-bottom {
+            padding: 15px 12px;
+            border-top: 1px solid #eef0f4;
+        }
+
+        .logout-link:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* MOBILE NAVBAR */
+
+        .mobile-navbar {
+            position: relative;
+            z-index: 1030;
+        }
+
+        /* SIDEBAR OVERLAY */
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        /* MAIN CONTENT */
+
+        main {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .page-container {
+            max-width: 1450px;
+            margin: 35px auto;
+            padding: 0 25px;
+        }
+
+        .page-title {
+            font-size: 25px;
+            font-weight: 800;
+            color: #172b4d;
+            margin: 0;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        /* CARDS */
+
+        .stat-card,
+        .content-card {
+            background: #fff;
+            border: 1px solid #e8edf5;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(24,50,90,.04);
+        }
+
+        .stat-card {
+            padding: 22px;
+            height: 100%;
+            transition: transform .2s ease;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-3px);
+            }
+
+        .stat-number {
+            font-size: 27px;
+            font-weight: 800;
+            margin-top: 8px;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .content-card {
+            padding: 24px;
+        }
+
+        /* TABLE */
+
+        .table thead th {
+            background: #f6f8fc;
+            color: #607089;
+            font-size: 12px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            padding: 15px;
+        }
+
+        .table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+            font-size: 13px;
+        }
+
+        .code-badge {
+            background: #edf3ff;
+            color: #155eef;
+            padding: 7px 10px;
+            border-radius: 7px;
+            font-weight: 800;
+            letter-spacing: .5px;
+        }
+
+        /* STATUS */
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .status-ACTIVE {
+            background: #e5f8ed;
+            color: #16834a;
+        }
+
+        .status-INACTIVE {
+            background: #eef0f4;
+            color: #687386;
+        }
+
+        .status-EXPIRED {
+            background: #ffe8e8;
+            color: #d13d3d;
+        }
+
+        .status-UPCOMING {
+            background: #fff3d9;
+            color: #a66a00;
+        }
+
+        .status-LIMIT-REACHED {
+            background: #fff0df;
+            color: #bd6200;
+        }
+
+        /* BUTTONS */
+
+        .btn-primary {
+            background: #155eef;
+            border-color: #155eef;
+        }
+
+            .btn-primary:hover {
+                background: #104bc2;
+                border-color: #104bc2;
+            }
+
+        /* RESPONSIVE SIDEBAR */
+
+        @@media (max-width: 767.98px) {
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: 260px;
+                min-width: 260px;
+                height: 100vh;
+                transform: translateX(-100%);
+                transition: transform .3s ease;
+            }
+
+                .sidebar.show {
+                    transform: translateX(0);
+                }
+
+            .sidebar-overlay {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, .45);
+                opacity: 0;
+                visibility: hidden;
+                transition: all .3s ease;
+                z-index: 1040;
+            }
+
+                .sidebar-overlay.show {
+                    opacity: 1;
+                    visibility: visible;
+                }
+
+            main {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .page-container {
+                margin-top: 22px;
+                padding: 0 12px;
+            }
+
+            .content-card {
+                padding: 15px;
+            }
+
+            .page-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR OVERLAY -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <div class="d-flex flex-column flex-md-row">
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="sidebar">
+
+            <div class="sidebar-header">
+
+                <a href="@Url.Action("Index", "Admin")" class="brand-logo">
+                    <span class="brand-icon">
+                        <i class="bi bi-ticket-perforated-fill"></i>
+                    </span>
+                    <span>StarEvents</span>
+                </a>
+
+                <button type="button"
+                        class="btn-close-sidebar d-md-none"
+                        id="closeSidebar"
+                        aria-label="Close sidebar">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+
+            </div>
+
+            <!-- LOGGED-IN USER -->
+            <div class="sidebar-user">
+
+                <div class="user-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+
+                <div class="user-info">
+                    <div class="user-name">
+                        @(Session["FullName"] ?? "User")
+                    </div>
+                    <small>@role</small>
+                </div>
+
+            </div>
+
+            <!-- SIDEBAR NAVIGATION -->
+            <nav class="sidebar-nav">
+
+                @if (role == "ADMIN")
+                {
+                    <div class="sidebar-label">MAIN MENU</div>
+
+                    <a href="@Url.Action("Index", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "Index")">
+                        <i class="bi bi-grid-1x2"></i>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <div class="sidebar-label">MANAGEMENT</div>
+
+                    <a href="@Url.Action("ManageUsers", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManageUsers")">
+                        <i class="bi bi-people"></i>
+                        <span>Manage Users</span>
+                    </a>
+
+                    <a href="@Url.Action("ManageEvents", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManageEvents")">
+                        <i class="bi bi-calendar-event"></i>
+                        <span>Manage Events</span>
+                    </a>
+
+                    <a href="@Url.Action("ManageVenues", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManageVenues")">
+                        <i class="bi bi-building"></i>
+                        <span>Manage Venues</span>
+                    </a>
+
+                    <a href="@Url.Action("ManageBookings", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManageBookings")">
+                        <i class="bi bi-ticket-perforated"></i>
+                        <span>Bookings</span>
+                    </a>
+
+                    <a href="@Url.Action("ManagePayments", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManagePayments")">
+                        <i class="bi bi-credit-card"></i>
+                        <span>Payments</span>
+                    </a>
+
+                    <a href="@Url.Action("ManageDiscounts", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManageDiscounts")">
+                        <i class="bi bi-percent"></i>
+                        <span>Manage Discounts</span>
+                    </a>
+
+                    <a href="@Url.Action("ManageLoyaltyPoints", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManageLoyaltyPoints")">
+                        <i class="bi bi-award"></i>
+                        <span>Loyalty Points</span>
+                    </a>
+
+                    <a href="@Url.Action("LoyaltyTransactions", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "LoyaltyTransactions")">
+                        <i class="bi bi-clock-history"></i>
+                        <span>Loyalty Transactions</span>
+                    </a>
+
+                    <a href="@Url.Action("LoyaltySettings", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "LoyaltySettings")">
+                        <i class="bi bi-gear"></i>
+                        <span>Loyalty Settings</span>
+                    </a>
+
+                    <div class="sidebar-label">REPORTS</div>
+
+                    <a href="@Url.Action("Reports", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "Reports")">
+                        <i class="bi bi-bar-chart"></i>
+                        <span>Reports</span>
+                    </a>
+
+                    <div class="sidebar-label">PROFILE</div>
+
+                    <a href="@Url.Action("AdminProfile", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "AdminProfile")">
+                        <i class="bi bi-person-circle"></i>
+                        <span>My Profile</span>
+                    </a>
+                }
+
+            </nav>
+
+            <!-- LOGOUT -->
+            <div class="sidebar-bottom">
+
+                <a href="@Url.Action("Logout", "Account")"
+                   class="sidebar-link logout-link">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Logout</span>
+                </a>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main>
+
+            <!-- MOBILE NAVBAR -->
+            <nav class="mobile-navbar bg-white border-bottom p-3 d-md-none">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            id="openSidebar">
+                        <i class="bi bi-list"></i>
+                    </button>
+
+                    <strong class="text-primary">StarEvents</strong>
+                </div>
+            </nav>
+
+            <div class="page-container">
+
+                <!-- PAGE HEADER -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+                    <div>
+                        <h3 class="page-title mb-1">Manage Discounts</h3>
+                        <p class="page-subtitle mb-0">
+                            Create and manage promotional discount codes
+                        </p>
+                    </div>
+
+                    <a href="@Url.Action("CreateDiscount", "Admin")"
+                       class="btn btn-primary px-4">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Create Discount
+                    </a>
+
+                </div>
+
+                <!-- SUCCESS MESSAGE -->
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show">
+                        <i class="bi bi-check-circle me-2"></i>
+                        @TempData["SuccessMessage"]
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert">
+                        </button>
+                    </div>
+                }
+
+                <!-- ERROR MESSAGE -->
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        @TempData["ErrorMessage"]
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert">
+                        </button>
+                    </div>
+                }
+
+                <!-- STATISTICS -->
+                <div class="row g-3 mb-4">
+
+                    <div class="col-6 col-lg-3">
+                        <div class="stat-card">
+                            <div class="stat-label">TOTAL DISCOUNTS</div>
+                            <div class="stat-number">
+                                @Model.TotalDiscounts
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="stat-card">
+                            <div class="stat-label">ACTIVE</div>
+                            <div class="stat-number text-success">
+                                @Model.ActiveDiscounts
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="stat-card">
+                            <div class="stat-label">INACTIVE</div>
+                            <div class="stat-number text-secondary">
+                                @Model.InactiveDiscounts
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <div class="stat-card">
+                            <div class="stat-label">EXPIRED</div>
+                            <div class="stat-number text-danger">
+                                @Model.ExpiredDiscounts
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- DISCOUNT RECORDS -->
+                <div class="content-card">
+
+                    <!-- SEARCH AND FILTER -->
+                    <form method="get"
+                          action="@Url.Action("ManageDiscounts", "Admin")"
+                          class="row g-3 align-items-end mb-4">
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">
+                                Search discounts
+                            </label>
+
+                            <input type="text"
+                                   name="searchTerm"
+                                   value="@Model.SearchTerm"
+                                   class="form-control"
+                                   placeholder="Search by code or description..." />
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">
+                                Status
+                            </label>
+
+                            <select name="statusFilter" class="form-select">
+
+                                <option value="ALL" @(Model.StatusFilter == "ALL" ? "selected" : "")>
+                                    All statuses
+                                </option>
+
+                                <option value="ACTIVE" @(Model.StatusFilter == "ACTIVE" ? "selected" : "")>
+                                    Active
+                                </option>
+
+                                <option value="INACTIVE" @(Model.StatusFilter == "INACTIVE" ? "selected" : "")>
+                                    Inactive
+                                </option>
+
+                                <option value="UPCOMING" @(Model.StatusFilter == "UPCOMING" ? "selected" : "")>
+                                    Upcoming
+                                </option>
+
+                                <option value="EXPIRED" @(Model.StatusFilter == "EXPIRED" ? "selected" : "")>
+                                    Expired
+                                </option>
+
+                                <option value="LIMIT REACHED" @(Model.StatusFilter == "LIMIT REACHED" ? "selected" : "")>
+                                    Limit reached
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 d-flex gap-2">
+
+                            <button type="submit"
+                                    class="btn btn-primary flex-fill">
+                                <i class="bi bi-search"></i>
+                                Search
+                            </button>
+
+                            <a href="@Url.Action("ManageDiscounts", "Admin")"
+                               class="btn btn-outline-secondary">
+                                Reset
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                    <!-- TABLE HEADER -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+
+                        <h5 class="fw-bold mb-0">Discount Records</h5>
+
+                        <span class="text-muted small">
+                            @(Model.Discounts == null ? 0 : Model.Discounts.Count) record(s)
+                        </span>
+
+                    </div>
+
+                    <!-- DISCOUNT TABLE -->
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead>
+                                <tr>
+                                    <th>Discount Code</th>
+                                    <th>Type / Value</th>
+                                    <th>Validity</th>
+                                    <th>Usage</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                @if (Model.Discounts != null && Model.Discounts.Count > 0)
+                                {
+                                    foreach (var item in Model.Discounts)
+                                    {
+                                        string statusClass = item.Status.Replace(" ", "-");
+
+                                        <tr>
+
+                                            <!-- DISCOUNT CODE -->
+                                            <td>
+                                                <span class="code-badge">
+                                                    @item.DiscountCode
+                                                </span>
+
+                                                <div class="small text-muted mt-2">
+                                                    @(string.IsNullOrWhiteSpace(item.Description)
+                                                        ? "No description"
+                                                        : item.Description)
+                                                </div>
+                                            </td>
+
+                                            <!-- TYPE / VALUE -->
+                                            <td>
+                                                <strong>
+                                                    @item.DiscountDisplay
+                                                </strong>
+
+                                                <div class="small text-muted">
+                                                    @item.DiscountType
+                                                </div>
+                                            </td>
+
+                                            <!-- VALIDITY -->
+                                            <td>
+                                                <div>
+                                                    @item.StartDate.ToString("dd MMM yyyy")
+                                                </div>
+
+                                                <div class="small text-muted">
+                                                    to @item.EndDate.ToString("dd MMM yyyy")
+                                                </div>
+                                            </td>
+
+                                            <!-- USAGE -->
+                                            <td>
+                                                <strong>@item.UsedCount</strong>
+                                                /
+                                                @(item.MaxUses.HasValue
+                                                    ? item.MaxUses.Value.ToString()
+                                                    : "Unlimited")
+                                            </td>
+
+                                            <!-- STATUS -->
+                                            <td>
+                                                <span class="status status-@statusClass">
+                                                    @item.Status
+                                                </span>
+                                            </td>
+
+                                            <!-- CREATED DATE -->
+                                            <td>
+                                                @item.CreatedAt.ToString("dd MMM yyyy")
+                                            </td>
+
+                                            <!-- ACTIONS -->
+                                            <td>
+                                                <div class="d-flex gap-2">
+
+                                                    <!-- EDIT -->
+                                                    <a href="@Url.Action("EditDiscount", "Admin", new { id = item.DiscountID })"
+                                                       class="btn btn-sm btn-outline-primary"
+                                                       title="Edit">
+                                                        <i class="bi bi-pencil-square"></i>
+                                                    </a>
+
+                                                    <!-- ACTIVATE / DEACTIVATE -->
+                                                    @using (Html.BeginForm(
+                                                        "ToggleDiscountStatus",
+                                                        "Admin",
+                                                        new { id = item.DiscountID },
+                                                        FormMethod.Post,
+                                                        new
+                                                        {
+                                                            onsubmit = "return confirm('Are you sure you want to change this discount status?');"
+                                                        }))
+                                                    {
+                                                        @Html.AntiForgeryToken()
+
+                                                        <button type="submit"
+                                                                class="btn btn-sm @(item.IsActive ? "btn-outline-danger" : "btn-outline-success")"
+                                                                title="@(item.IsActive ? "Deactivate" : "Activate")">
+
+                                                            <i class="bi @(item.IsActive ? "bi-toggle-on" : "bi-toggle-off")"></i>
+
+                                                        </button>
+                                                    }
+
+                                                </div>
+                                            </td>
+
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="7" class="text-center py-5">
+
+                                            <i class="bi bi-ticket-perforated fs-1 text-muted"></i>
+
+                                            <h6 class="mt-3">
+                                                No discounts found
+                                            </h6>
+
+                                            <p class="text-muted small mb-0">
+                                                Create a discount or change your search filters.
+                                            </p>
+
+                                        </td>
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <!-- FOOTER -->
+                <div class="text-center text-muted small mt-4 mb-3">
+                    © @DateTime.Now.Year StarEvents. All rights reserved.
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("sidebarOverlay");
+        const openButton = document.getElementById("openSidebar");
+        const closeButton = document.getElementById("closeSidebar");
+
+        function openSidebar() {
+            sidebar.classList.add("show");
+            overlay.classList.add("show");
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove("show");
+            overlay.classList.remove("show");
+        }
+
+        if (openButton) {
+            openButton.addEventListener("click", openSidebar);
+        }
+
+        if (closeButton) {
+            closeButton.addEventListener("click", closeSidebar);
+        }
+
+        overlay.addEventListener("click", closeSidebar);
+    </script>
+
+</body>
+</html>

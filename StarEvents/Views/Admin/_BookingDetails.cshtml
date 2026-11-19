@@ -1,0 +1,108 @@
+﻿
+@model StarEvents.Models.ManageBookingViewModel
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6">
+        <small class="text-secondary">Booking Reference</small>
+        <h6 class="fw-bold">@Model.BookingReference</h6>
+    </div>
+
+    <div class="col-md-6">
+        <small class="text-secondary">Booking Date</small>
+        <h6 class="fw-bold">@Model.BookingDate.ToString("dd MMM yyyy hh:mm tt")</h6>
+    </div>
+
+    <div class="col-md-6">
+        <small class="text-secondary">Customer</small>
+        <h6 class="fw-bold">@Model.CustomerName</h6>
+        <small>@Model.CustomerEmail</small>
+    </div>
+
+    <div class="col-md-6">
+        <small class="text-secondary">Customer ID</small>
+        <h6 class="fw-bold">@Model.CustomerID</h6>
+    </div>
+
+</div>
+
+<hr />
+
+<h6 class="fw-bold mb-3">
+    <i class="bi bi-ticket-perforated text-primary"></i>
+    Booked Tickets
+</h6>
+
+@if (Model.Tickets != null && Model.Tickets.Count > 0)
+{
+    foreach (var ticket in Model.Tickets)
+    {
+        <div class="ticket-detail mb-2">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+
+                <div>
+                    <strong>@ticket.EventName</strong>
+                    <div class="text-secondary small">
+                        @ticket.TicketType
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <strong>@ticket.Quantity × LKR @ticket.UnitPrice.ToString("N2")</strong>
+                    <div class="text-secondary small">
+                        Subtotal: LKR @ticket.SubTotal.ToString("N2")
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    }
+}
+else
+{
+    <p class="text-secondary">No ticket details available.</p>
+}
+
+<hr />
+
+<div class="row g-2">
+
+    <div class="col-6 text-secondary">Total Amount</div>
+    <div class="col-6 text-end fw-semibold">
+        LKR @Model.TotalAmount.ToString("N2")
+    </div>
+
+    <div class="col-6 text-secondary">Discount</div>
+    <div class="col-6 text-end fw-semibold">
+        LKR @Model.DiscountAmount.ToString("N2")
+    </div>
+
+    <div class="col-6 fw-bold">Final Amount</div>
+    <div class="col-6 text-end fw-bold text-primary">
+        LKR @Model.FinalAmount.ToString("N2")
+    </div>
+
+</div>
+
+<hr />
+
+<h6 class="fw-bold mb-3">Payment Information</h6>
+
+<div class="row g-3">
+
+    <div class="col-md-6">
+        <small class="text-secondary">Payment Status</small>
+        <div class="fw-semibold">@Model.PaymentStatus</div>
+    </div>
+
+    <div class="col-md-6">
+        <small class="text-secondary">Payment Method</small>
+        <div class="fw-semibold">@Model.PaymentMethod</div>
+    </div>
+
+    <div class="col-12">
+        <small class="text-secondary">Transaction Reference</small>
+        <div class="fw-semibold">@Model.TransactionReference</div>
+    </div>
+
+</div>

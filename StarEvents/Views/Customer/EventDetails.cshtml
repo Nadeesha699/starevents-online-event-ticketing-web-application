@@ -1,0 +1,373 @@
+﻿
+@model StarEvents.Models.CustomerEventViewModel
+@using System.Linq
+
+@{
+    Layout = null;
+    ViewBag.Title = "Event Details";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@Model.EventName | StarEvents</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f7fb;
+            color: #1e293b;
+            font-family: Arial,sans-serif;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #fff;
+            border-right: 1px solid #e5e7eb;
+            padding: 24px 16px;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            transition: transform .3s ease;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--primary);
+            padding: 0 12px 28px;
+        }
+
+        .customer-info {
+            background: #eff6ff;
+            border-radius: 12px;
+            padding: 13px;
+            margin-bottom: 24px;
+        }
+
+            .customer-info small {
+                color: #64748b;
+            }
+
+        .menu-label {
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 700;
+            padding: 0 12px;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+            .sidebar-menu a {
+                text-decoration: none;
+                color: #475569;
+                padding: 12px 14px;
+                border-radius: 9px;
+                font-size: 14px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+                .sidebar-menu a:hover,
+                .sidebar-menu a.active {
+                    color: var(--primary);
+                    background: #eff6ff;
+                    font-weight: 600;
+                }
+
+            .sidebar-menu i {
+                font-size: 18px;
+            }
+
+        .logout-link {
+            margin-top: auto;
+            color: #dc2626 !important;
+        }
+
+            .logout-link:hover {
+                background: #fef2f2 !important;
+            }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .mobile-header {
+            display: none;
+            background: white;
+            padding: 14px 18px;
+            border-bottom: 1px solid #e5e7eb;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,.5);
+            z-index: 1040;
+        }
+
+        .details-card {
+            background: white;
+            border: 1px solid #edf0f5;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .event-image {
+            width: 100%;
+            height: 390px;
+            object-fit: cover;
+            background: #e2e8f0;
+        }
+
+        .event-placeholder {
+            width: 100%;
+            height: 390px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 70px;
+        }
+
+        .details-content {
+            padding: 30px;
+        }
+
+        .info-item {
+            display: flex;
+            gap: 13px;
+            padding: 15px;
+            border: 1px solid #edf0f5;
+            border-radius: 12px;
+            height: 100%;
+        }
+
+            .info-item i {
+                color: #2563eb;
+                font-size: 22px;
+            }
+
+        .booking-box {
+            background: #eff6ff;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+
+        @@media(max-width:768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+                .sidebar.show {
+                    transform: translateX(0);
+                }
+
+            .overlay.show {
+                display: block;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px 15px;
+            }
+
+            .mobile-header {
+                display: flex;
+            }
+
+            .event-image, .event-placeholder {
+                height: 240px;
+            }
+
+            .details-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+
+    <main class="main-content">
+
+        <div class="mb-4">
+            <a href="@Url.Action("BrowseEvents","Customer")"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Back to Events
+            </a>
+        </div>
+
+        <div class="details-card">
+
+            @if (!string.IsNullOrEmpty(Model.ImageBase64))
+            {
+                <img class="event-image"
+                     src="data:image/png;base64,@Model.ImageBase64"
+                     alt="@Model.EventName" />
+            }
+            else
+            {
+                <div class="event-placeholder">
+                    <i class="bi bi-calendar-event"></i>
+                </div>
+            }
+
+            <div class="details-content">
+
+                <span class="badge bg-primary-subtle text-primary mb-3">
+                    @Model.CategoryName
+                </span>
+
+                <h2 class="fw-bold mb-3">@Model.EventName</h2>
+
+                <p class="text-muted">
+                    @Model.Description
+                </p>
+
+                <hr class="my-4" />
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-12 col-md-6">
+                        <div class="info-item">
+                            <i class="bi bi-calendar-event"></i>
+                            <div>
+                                <small class="text-muted">Event Date</small>
+                                <div class="fw-semibold">
+                                    @Model.EventDate.ToString("dd MMMM yyyy")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="info-item">
+                            <i class="bi bi-clock"></i>
+                            <div>
+                                <small class="text-muted">Event Time</small>
+                                <div class="fw-semibold">
+                                    @DateTime.Today.Add(Model.StartTime).ToString("hh:mm tt")
+                                    -
+                                    @DateTime.Today.Add(Model.EndTime).ToString("hh:mm tt")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="info-item">
+                            <i class="bi bi-geo-alt"></i>
+                            <div>
+                                <small class="text-muted">Venue</small>
+                                <div class="fw-semibold">@Model.VenueName</div>
+                                <div class="small text-muted">@Model.Location</div>
+                                <div class="small text-muted">@Model.VenueAddress</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <div class="info-item">
+                            <i class="bi bi-ticket-perforated"></i>
+                            <div>
+                                <small class="text-muted">Available Tickets</small>
+                                <div class="fw-semibold">
+                                    @Model.AvailableTickets
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="booking-box">
+                    <div class="row align-items-center g-3">
+                        <div class="col-12 col-md-7">
+                            <small class="text-muted">Ticket price starting from</small>
+
+                            <h3 class="text-primary fw-bold mb-1">
+                                @(Model.MinimumTicketPrice.HasValue
+                                    ? "LKR " + Model.MinimumTicketPrice.Value.ToString("N2")
+                                    : "Not available")
+                            </h3>
+
+                            <small class="text-muted">
+                                Final ticket prices depend on the ticket category.
+                            </small>
+                        </div>
+
+                        <div class="col-12 col-md-5">
+                            @if (Model.AvailableTickets > 0 &&
+                                 Model.MinimumTicketPrice.HasValue)
+                            {
+                                <a href="@Url.Action("Checkout","Customer",
+                                    new { eventID = Model.EventID })"
+                                   class="btn btn-primary btn-lg w-100">
+                                    <i class="bi bi-ticket-perforated me-2"></i>
+                                    Book Tickets
+                                </a>
+                            }
+                            else
+                            {
+                                <button class="btn btn-secondary btn-lg w-100" disabled>
+                                    Tickets Unavailable
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function openSidebar() {
+            document.getElementById("customerSidebar").classList.add("show");
+            document.getElementById("sidebarOverlay").classList.add("show");
+        }
+
+        function closeSidebar() {
+            document.getElementById("customerSidebar").classList.remove("show");
+            document.getElementById("sidebarOverlay").classList.remove("show");
+        }
+    </script>
+
+</body>
+</html>

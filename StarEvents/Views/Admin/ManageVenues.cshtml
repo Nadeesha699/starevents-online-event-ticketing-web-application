@@ -1,0 +1,1437 @@
+﻿
+@model StarEvents.Models.ManageVenueViewModel
+
+@{
+    Layout = null;
+    ViewBag.Title = "Manage Venues";
+
+    string role = Session["Role"] as string ?? "ADMIN";
+
+    string currentController =
+        ViewContext.RouteData.Values["controller"].ToString();
+
+    string currentAction =
+        ViewContext.RouteData.Values["action"].ToString();
+
+    Func<string, string, string> activeClass = (controller, action) =>
+        currentController == controller && currentAction == action
+            ? "active"
+            : "";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Manage Venues | StarEvents</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet" />
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --sidebar-width: 260px;
+            --background: #f5f8ff;
+            --text: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        /* ================= SIDEBAR ================= */
+
+        .sidebar {
+            width: var(--sidebar-width);
+            min-width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border-right: 1px solid #e5e7eb;
+            z-index: 1050;
+            overflow-y: auto;
+            transition: transform .3s ease;
+        }
+
+        .sidebar-header {
+            height: 75px;
+            min-height: 75px;
+            padding: 0 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        .brand-logo {
+            text-decoration: none;
+            color: var(--primary);
+            font-size: 22px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .brand-logo i {
+                font-size: 27px;
+            }
+
+        .btn-close-sidebar {
+            display: none;
+            border: 0;
+            background: transparent;
+            color: #64748b;
+            font-size: 21px;
+        }
+
+        .page-title {
+            font-size: 25px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 22px 20px;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        .user-avatar {
+            width: 43px;
+            height: 43px;
+            min-width: 43px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #dbeafe;
+            color: var(--primary);
+            font-size: 21px;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 700;
+            max-width: 155px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-info small {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 15px 12px;
+            overflow-y: auto;
+        }
+
+        .sidebar-label {
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 15px 12px 8px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 5px;
+            border-radius: 9px;
+            color: #475569;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+            .sidebar-link i {
+                font-size: 18px;
+            }
+
+            .sidebar-link:hover {
+                background: #eff6ff;
+                color: var(--primary);
+            }
+
+            .sidebar-link.active {
+                background: var(--primary);
+                color: #fff;
+            }
+
+        .sidebar-bottom {
+            padding: 15px 12px;
+            border-top: 1px solid #eef0f4;
+        }
+
+        .logout-link:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* ================= MAIN CONTENT ================= */
+
+        .main {
+            margin-left: var(--sidebar-width);
+            padding: 28px;
+            min-height: 100vh;
+            min-width: 0;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            gap: 15px;
+        }
+
+            .topbar h4 {
+                font-weight: 700;
+                margin: 0;
+            }
+
+            .topbar small {
+                color: #64748b;
+            }
+
+        .menu-btn {
+            display: none;
+            border: 0;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 22px;
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,.05);
+        }
+
+        /* ================= STATISTICS ================= */
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            border: 1px solid #e8edf5;
+            height: 100%;
+            transition: transform .2s ease;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-3px);
+            }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: #eff6ff;
+            color: var(--primary);
+            font-size: 23px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h3 {
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .stat-card p {
+            color: #64748b;
+            font-size: 13px;
+            margin: 5px 0 0;
+        }
+
+        /* ================= CONTENT CARD ================= */
+
+        .content-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 14px;
+            padding: 22px;
+            margin-top: 25px;
+        }
+
+            .content-card h5 {
+                font-weight: 700;
+            }
+
+        .form-control,
+        .form-select {
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+            .form-control:focus,
+            .form-select:focus {
+                border-color: #93c5fd;
+                box-shadow: 0 0 0 .2rem rgba(37,99,235,.12);
+            }
+
+        .btn {
+            border-radius: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+            .btn-primary:hover {
+                background: var(--primary-dark);
+                border-color: var(--primary-dark);
+            }
+
+        /* ================= TABLE ================= */
+
+        .table {
+            margin-bottom: 0;
+        }
+
+            .table th {
+                background: #f8fafc;
+                color: #64748b;
+                font-size: 12px;
+                text-transform: uppercase;
+                white-space: nowrap;
+                padding: 14px;
+            }
+
+            .table td {
+                padding: 14px;
+                vertical-align: middle;
+                font-size: 14px;
+            }
+
+        .status {
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .active-status {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .inactive-status {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .venue-name {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .venue-location {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        /* ================= MODALS ================= */
+
+        .modal-content {
+            border: 0;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .modal-header,
+        .modal-footer {
+            padding: 18px 22px;
+        }
+
+        .modal-body {
+            padding: 22px;
+        }
+
+        .modal-title {
+            color: #1e293b;
+        }
+
+        /* ================= OVERLAY ================= */
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @@media (max-width: 767.98px) {
+
+            .sidebar {
+                width: 260px;
+                min-width: 260px;
+                transform: translateX(-100%);
+            }
+
+                .sidebar.show {
+                    transform: translateX(0);
+                }
+
+            .btn-close-sidebar {
+                display: inline-block;
+            }
+
+            .sidebar-overlay {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(15,23,42,.45);
+                opacity: 0;
+                visibility: hidden;
+                transition: all .3s ease;
+                z-index: 1040;
+            }
+
+                .sidebar-overlay.show {
+                    opacity: 1;
+                    visibility: visible;
+                }
+
+            .main {
+                margin-left: 0;
+                padding: 18px;
+                width: 100%;
+            }
+
+            .menu-btn {
+                display: inline-block;
+            }
+
+            .topbar {
+                margin-bottom: 22px;
+            }
+
+            .content-card {
+                padding: 16px;
+            }
+        }
+
+        @@media (max-width: 480px) {
+
+            .main {
+                padding: 14px;
+            }
+
+            .stat-card {
+                padding: 17px;
+            }
+
+            .topbar h4 {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-header">
+
+            <a href="@Url.Action("Index", "Admin")" class="brand-logo">
+                <i class="bi bi-ticket-perforated-fill"></i>
+                <span>StarEvents</span>
+            </a>
+
+            <button type="button"
+                    class="btn-close-sidebar"
+                    id="closeSidebar"
+                    aria-label="Close sidebar">
+                <i class="bi bi-x-lg"></i>
+            </button>
+
+        </div>
+
+        <!-- Logged-in administrator -->
+
+        <div class="sidebar-user">
+
+            <div class="user-avatar">
+                <i class="bi bi-person-fill"></i>
+            </div>
+
+            <div class="user-info">
+
+                <div class="user-name">
+                    @(Session["FullName"] ?? "Administrator")
+                </div>
+
+                <small>@role</small>
+
+            </div>
+
+        </div>
+
+        <!-- Navigation -->
+
+        <nav class="sidebar-nav">
+
+            <div class="sidebar-label">MAIN MENU</div>
+
+            <a href="@Url.Action("Index", "Admin")"
+               class="sidebar-link @activeClass("Admin", "Index")">
+                <i class="bi bi-grid-1x2"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <div class="sidebar-label">MANAGEMENT</div>
+
+            <a href="@Url.Action("ManageUsers", "Admin")"
+               class="sidebar-link @activeClass("Admin", "ManageUsers")">
+                <i class="bi bi-people"></i>
+                <span>Manage Users</span>
+            </a>
+
+            <a href="@Url.Action("ManageEvents", "Admin")"
+               class="sidebar-link @activeClass("Admin", "ManageEvents")">
+                <i class="bi bi-calendar-event"></i>
+                <span>Manage Events</span>
+            </a>
+
+            <a href="@Url.Action("ManageVenues", "Admin")"
+               class="sidebar-link @activeClass("Admin", "ManageVenues")">
+                <i class="bi bi-building"></i>
+                <span>Manage Venues</span>
+            </a>
+
+            <a href="@Url.Action("ManageBookings", "Admin")"
+               class="sidebar-link @activeClass("Admin", "ManageBookings")">
+                <i class="bi bi-ticket-perforated"></i>
+                <span>Bookings</span>
+            </a>
+
+            <a href="@Url.Action("ManagePayments", "Admin")"
+               class="sidebar-link @activeClass("Admin", "ManagePayments")">
+                <i class="bi bi-credit-card"></i>
+                <span>Payments</span>
+            </a>
+
+            <a href="@Url.Action("ManageDiscounts", "Admin")"
+               class="sidebar-link @activeClass( "Admin", "ManageDiscounts")">
+                <i class="bi bi-percent"></i>
+                <span>Manage Discounts</span>
+            </a>
+
+            <a href="@Url.Action("ManageLoyaltyPoints", "Admin")"
+               class="sidebar-link @activeClass( "Admin", "ManageLoyaltyPoints")">
+                <i class="bi bi-award"></i>
+                <span>Loyalty Points</span>
+            </a>
+
+
+            <a href="@Url.Action("LoyaltyTransactions", "Admin")"
+               class="sidebar-link @activeClass( "Admin", "LoyaltyTransactions")">
+                <i class="bi bi-clock-history"></i>
+                <span>Loyalty Transactions</span>
+            </a>
+
+
+            <a href="@Url.Action("LoyaltySettings", "Admin")"
+               class="sidebar-link @activeClass( "Admin", "LoyaltySettings")">
+                <i class="bi bi-gear"></i>
+                <span>Loyalty Settings</span>
+            </a>
+
+
+            <div class="sidebar-label">REPORTS</div>
+
+            <a href="@Url.Action("Reports", "Admin")"
+               class="sidebar-link @activeClass("Admin", "Reports")">
+                <i class="bi bi-bar-chart"></i>
+                <span>Reports</span>
+            </a>
+
+            <div class="sidebar-label">PROFILE</div>
+
+            <a href="@Url.Action("AdminProfile", "Admin")"
+               class="sidebar-link @activeClass("Admin", "AdminProfile")">
+                <i class="bi bi-person-circle"></i>
+                <span>My Profile</span>
+            </a>
+
+        </nav>
+
+        <!-- Logout -->
+
+        <div class="sidebar-bottom">
+
+            <a href="@Url.Action("Logout", "Account")"
+               class="sidebar-link logout-link">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+            </a>
+
+        </div>
+
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main">
+
+        <!-- TOPBAR -->
+
+        <div class="topbar">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <button class="menu-btn"
+                        id="menuBtn"
+                        type="button"
+                        aria-label="Open menu">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <h2 class="page-title">Manage Venues</h2>
+                    <p class="page-subtitle">
+                        Manage event locations and venue information
+                    </p>
+                </div>
+
+            </div>
+
+
+        </div>
+
+        <!-- ================= ALERT MESSAGES ================= -->
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show"
+                 role="alert">
+
+                <i class="bi bi-check-circle me-2"></i>
+                @TempData["SuccessMessage"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show"
+                 role="alert">
+
+                <i class="bi bi-exclamation-circle me-2"></i>
+                @TempData["ErrorMessage"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+        }
+
+        <!-- ================= STATISTICS ================= -->
+
+        <div class="row g-3">
+
+            <!-- Total Venues -->
+
+            <div class="col-md-4 col-sm-6">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+
+                    <h3>@Model.TotalVenues</h3>
+                    <p>Total Venues</p>
+
+                </div>
+
+            </div>
+
+            <!-- Active Venues -->
+
+            <div class="col-md-4 col-sm-6">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon text-success"
+                         style="background:#dcfce7;">
+
+                        <i class="bi bi-check-circle"></i>
+
+                    </div>
+
+                    <h3>@Model.ActiveVenues</h3>
+                    <p>Active Venues</p>
+
+                </div>
+
+            </div>
+
+            <!-- Inactive Venues -->
+
+            <div class="col-md-4 col-sm-6">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon text-danger"
+                         style="background:#fee2e2;">
+
+                        <i class="bi bi-x-circle"></i>
+
+                    </div>
+
+                    <h3>@Model.InactiveVenues</h3>
+                    <p>Inactive Venues</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ================= VENUE TABLE ================= -->
+
+        <div class="content-card">
+
+            <div class="d-flex flex-wrap justify-content-between
+                        align-items-center gap-3 mb-4">
+
+                <div>
+                    <h5 class="mb-1">All Venues</h5>
+
+                    <small class="text-secondary">
+                        View and manage registered venues
+                    </small>
+                </div>
+
+                <button class="btn btn-primary"
+                        type="button"
+                        data-bs-toggle="modal"
+                        data-bs-target="#addVenueModal">
+
+                    <i class="bi bi-plus-lg me-1"></i>
+                    Add Venue
+
+                </button>
+
+            </div>
+
+            <!-- SEARCH -->
+
+            @using (Html.BeginForm("ManageVenues", "Admin", FormMethod.Get))
+            {
+                <div class="row g-2 mb-4">
+
+                    <div class="col-md-6">
+
+                        <div class="input-group">
+
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-search"></i>
+                            </span>
+
+                            <input type="text"
+                                   name="searchTerm"
+                                   value="@Model.SearchTerm"
+                                   class="form-control"
+                                   placeholder="Search venue name, location or address..." />
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-auto">
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-1"></i>
+                            Search
+                        </button>
+
+                        <a href="@Url.Action("ManageVenues", "Admin")"
+                           class="btn btn-light border">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        
+                        </a>
+
+                    </div>
+
+                </div>
+            }
+
+            <!-- TABLE -->
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Venue</th>
+                            <th>Location</th>
+                            <th>Capacity</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.Venues != null && Model.Venues.Count > 0)
+                        {
+                            foreach (var venue in Model.Venues)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <div class="venue-name">
+                                            @venue.VenueName
+                                        </div>
+
+                                        <div class="venue-location">
+                                            Venue ID: #@venue.VenueID
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        @venue.Location
+                                    </td>
+
+                                    <td>
+                                        <i class="bi bi-people text-secondary me-1"></i>
+                                        @venue.Capacity.ToString("N0")
+                                    </td>
+
+                                    <td>
+
+                                        @if (venue.IsActive)
+                                        {
+                                            <span class="status active-status">
+                                                <i class="bi bi-check-circle me-1"></i>
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="status inactive-status">
+                                                <i class="bi bi-x-circle me-1"></i>
+                                                Inactive
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <td>
+                                        @venue.CreatedAt.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td class="text-end">
+
+                                        <!-- VIEW DETAILS -->
+
+                                        <button type="button"
+                                                class="btn btn-sm btn-light border"
+                                                title="View details"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#detailsModal"
+                                                data-name="@venue.VenueName"
+                                                data-location="@venue.Location"
+                                                data-address="@venue.Address"
+                                                data-capacity="@venue.Capacity"
+                                                data-description="@venue.Description"
+                                                data-status="@(venue.IsActive ? "Active" : "Inactive")">
+
+                                            <i class="bi bi-eye"></i>
+
+                                        </button>
+
+                                        <!-- EDIT VENUE -->
+
+                                        <button type="button"
+                                                class="btn btn-sm btn-light border"
+                                                title="Edit venue"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#editVenueModal"
+                                                data-id="@venue.VenueID"
+                                                data-name="@venue.VenueName"
+                                                data-location="@venue.Location"
+                                                data-address="@venue.Address"
+                                                data-capacity="@venue.Capacity"
+                                                data-description="@venue.Description">
+
+                                            <i class="bi bi-pencil"></i>
+
+                                        </button>
+
+                                        <!-- ACTIVATE / DEACTIVATE -->
+
+                                        @using (Html.BeginForm(
+                                            "ToggleVenueStatus",
+                                            "Admin",
+                                            FormMethod.Post,
+                                            new { @class = "d-inline" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="venueID"
+                                                   value="@venue.VenueID" />
+
+                                            if (venue.IsActive)
+                                            {
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        title="Deactivate venue"
+                                                        onclick="return confirm('Are you sure you want to deactivate this venue?');">
+
+                                                    <i class="bi bi-toggle-on"></i>
+
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-success"
+                                                        title="Activate venue"
+                                                        onclick="return confirm('Are you sure you want to activate this venue?');">
+
+                                                    <i class="bi bi-toggle-off"></i>
+
+                                                </button>
+                                            }
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+
+                                    <i class="bi bi-geo-alt fs-1 text-secondary"></i>
+
+                                    <h6 class="mt-3">No venues found</h6>
+
+                                    <p class="text-secondary mb-0">
+                                        Add a venue or try another search.
+                                    </p>
+
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="text-secondary small mt-3">
+                Showing @(Model.Venues == null ? 0 : Model.Venues.Count)
+                venue(s)
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- ================= ADD VENUE MODAL ================= -->
+
+    <div class="modal fade" id="addVenueModal" tabindex="-1">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <div>
+                        <h5 class="modal-title fw-bold">Add New Venue</h5>
+
+                        <small class="text-secondary">
+                            Enter the venue information below
+                        </small>
+                    </div>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                @using (Html.BeginForm("AddVenue", "Admin", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="modal-body">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Venue Name <span class="text-danger">*</span>
+                                </label>
+
+                                <input type="text"
+                                       name="VenueName"
+                                       class="form-control"
+                                       maxlength="150"
+                                       required
+                                       placeholder="Enter venue name" />
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Location <span class="text-danger">*</span>
+                                </label>
+
+                                <input type="text"
+                                       name="Location"
+                                       class="form-control"
+                                       maxlength="200"
+                                       required
+                                       placeholder="e.g. Colombo" />
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label class="form-label">Address</label>
+
+                                <input type="text"
+                                       name="Address"
+                                       class="form-control"
+                                       maxlength="255"
+                                       placeholder="Enter full address" />
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Capacity <span class="text-danger">*</span>
+                                </label>
+
+                                <input type="number"
+                                       name="Capacity"
+                                       class="form-control"
+                                       min="1"
+                                       max="1000000"
+                                       required
+                                       placeholder="Maximum number of people" />
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label class="form-label">Description</label>
+
+                                <textarea name="Description"
+                                          class="form-control"
+                                          rows="3"
+                                          placeholder="Describe the venue..."></textarea>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-light border"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Add Venue
+                        </button>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================= EDIT VENUE MODAL ================= -->
+
+    <div class="modal fade" id="editVenueModal" tabindex="-1">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <div>
+                        <h5 class="modal-title fw-bold">Edit Venue</h5>
+
+                        <small class="text-secondary">
+                            Update venue information
+                        </small>
+                    </div>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                @using (Html.BeginForm("EditVenue", "Admin", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="modal-body">
+
+                        <input type="hidden"
+                               name="VenueID"
+                               id="editVenueID" />
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Venue Name <span class="text-danger">*</span>
+                                </label>
+
+                                <input type="text"
+                                       name="VenueName"
+                                       id="editVenueName"
+                                       class="form-control"
+                                       maxlength="150"
+                                       required />
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Location <span class="text-danger">*</span>
+                                </label>
+
+                                <input type="text"
+                                       name="Location"
+                                       id="editLocation"
+                                       class="form-control"
+                                       maxlength="200"
+                                       required />
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label class="form-label">Address</label>
+
+                                <input type="text"
+                                       name="Address"
+                                       id="editAddress"
+                                       class="form-control"
+                                       maxlength="255" />
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Capacity <span class="text-danger">*</span>
+                                </label>
+
+                                <input type="number"
+                                       name="Capacity"
+                                       id="editCapacity"
+                                       class="form-control"
+                                       min="1"
+                                       max="1000000"
+                                       required />
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label class="form-label">Description</label>
+
+                                <textarea name="Description"
+                                          id="editDescription"
+                                          class="form-control"
+                                          rows="3"></textarea>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-light border"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>
+                            Save Changes
+                        </button>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================= VIEW DETAILS MODAL ================= -->
+
+    <div class="modal fade" id="detailsModal" tabindex="-1">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-building text-primary me-2"></i>
+                        Venue Details
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <h5 class="fw-bold text-primary" id="detailName"></h5>
+
+                    <hr />
+
+                    <p>
+                        <strong>Location:</strong>
+                        <span id="detailLocation"></span>
+                    </p>
+
+                    <p>
+                        <strong>Address:</strong>
+                        <span id="detailAddress"></span>
+                    </p>
+
+                    <p>
+                        <strong>Capacity:</strong>
+                        <span id="detailCapacity"></span>
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        <span id="detailStatus"></span>
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>Description:</strong>
+                    </p>
+
+                    <p class="text-secondary"
+                       id="detailDescription"></p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Mobile sidebar elements
+
+            const sidebar = document.getElementById("sidebar");
+            const overlay = document.getElementById("sidebarOverlay");
+            const menuBtn = document.getElementById("menuBtn");
+            const closeBtn = document.getElementById("closeSidebar");
+
+            // Open sidebar
+
+            function openSidebar() {
+                sidebar.classList.add("show");
+                overlay.classList.add("show");
+            }
+
+            // Close sidebar
+
+            function closeSidebar() {
+                sidebar.classList.remove("show");
+                overlay.classList.remove("show");
+            }
+
+            if (menuBtn) {
+                menuBtn.addEventListener("click", openSidebar);
+            }
+
+            if (closeBtn) {
+                closeBtn.addEventListener("click", closeSidebar);
+            }
+
+            if (overlay) {
+                overlay.addEventListener("click", closeSidebar);
+            }
+
+            // Close sidebar after selecting a navigation link
+
+            document.querySelectorAll(".sidebar-link").forEach(function (link) {
+                link.addEventListener("click", function () {
+                    closeSidebar();
+                });
+            });
+
+            // Edit venue modal
+
+            const editModal = document.getElementById("editVenueModal");
+
+            if (editModal) {
+
+                editModal.addEventListener("show.bs.modal", function (event) {
+
+                    const button = event.relatedTarget;
+
+                    if (!button) return;
+
+                    document.getElementById("editVenueID").value =
+                        button.getAttribute("data-id") || "";
+
+                    document.getElementById("editVenueName").value =
+                        button.getAttribute("data-name") || "";
+
+                    document.getElementById("editLocation").value =
+                        button.getAttribute("data-location") || "";
+
+                    document.getElementById("editAddress").value =
+                        button.getAttribute("data-address") || "";
+
+                    document.getElementById("editCapacity").value =
+                        button.getAttribute("data-capacity") || "";
+
+                    document.getElementById("editDescription").value =
+                        button.getAttribute("data-description") || "";
+
+                });
+
+            }
+
+            // View venue details modal
+
+            const detailsModal = document.getElementById("detailsModal");
+
+            if (detailsModal) {
+
+                detailsModal.addEventListener("show.bs.modal", function (event) {
+
+                    const button = event.relatedTarget;
+
+                    if (!button) return;
+
+                    document.getElementById("detailName").textContent =
+                        button.getAttribute("data-name") || "";
+
+                    document.getElementById("detailLocation").textContent =
+                        button.getAttribute("data-location") || "";
+
+                    document.getElementById("detailAddress").textContent =
+                        button.getAttribute("data-address") || "Not provided";
+
+                    document.getElementById("detailCapacity").textContent =
+                        button.getAttribute("data-capacity") || "";
+
+                    document.getElementById("detailStatus").textContent =
+                        button.getAttribute("data-status") || "";
+
+                    document.getElementById("detailDescription").textContent =
+                        button.getAttribute("data-description") ||
+                        "No description provided.";
+
+                });
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

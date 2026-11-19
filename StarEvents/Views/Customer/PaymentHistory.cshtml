@@ -1,0 +1,843 @@
+﻿
+@using System
+@using System.Linq
+@using System.Collections.Generic
+@model StarEvents.Models.CustomerPaymentHistoryListViewModel
+
+@{
+    Layout = null;
+    ViewBag.Title = "Payment History";
+
+    string customerName = Session["FullName"] == null
+        ? "Customer"
+        : Session["FullName"].ToString();
+
+    var payments = Model.Payments ??
+        new List<StarEvents.Models.CustomerPaymentHistoryViewModel>();
+
+    int totalPayments = payments.Count;
+
+    int successfulPayments = payments.Count(
+        x => x.PaymentStatus == "SUCCESS");
+
+    decimal successfulAmount = payments
+        .Where(x => x.PaymentStatus == "SUCCESS")
+        .Sum(x => x.PaymentAmount);
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Payment History | StarEvents</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet" />
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --sidebar-width: 260px;
+            --background: #f5f7fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #fff;
+            border-right: 1px solid #e5e7eb;
+            padding: 24px 16px;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            transition: transform .3s ease;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--primary);
+            padding: 0 12px 28px;
+        }
+
+        .customer-info {
+            background: #eff6ff;
+            border-radius: 12px;
+            padding: 13px;
+            margin-bottom: 24px;
+        }
+
+            .customer-info small {
+                color: #64748b;
+            }
+
+        .menu-label {
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 700;
+            padding: 0 12px;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+            .sidebar-menu a {
+                text-decoration: none;
+                color: #475569;
+                padding: 12px 14px;
+                border-radius: 9px;
+                font-size: 14px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                transition: .2s;
+            }
+
+                .sidebar-menu a:hover,
+                .sidebar-menu a.active {
+                    color: var(--primary);
+                    background: #eff6ff;
+                    font-weight: 600;
+                }
+
+            .sidebar-menu i {
+                font-size: 18px;
+            }
+
+        .logout-link {
+            margin-top: auto;
+            text-decoration: none;
+            color: #dc2626;
+            padding: 12px 14px;
+            border-radius: 9px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+            .logout-link i {
+                font-size: 18px;
+            }
+
+            .logout-link:hover {
+                color: #b91c1c;
+                background: #fef2f2;
+            }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .mobile-header {
+            display: none;
+            background: white;
+            padding: 14px 18px;
+            border-bottom: 1px solid #e5e7eb;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mobile-menu-btn {
+            border: 0;
+            background: transparent;
+            color: #1e293b;
+            font-size: 25px;
+            padding: 0;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, .5);
+            z-index: 1040;
+        }
+
+        /* PAGE HEADING */
+
+        .page-heading {
+            color: #1e293b;
+            font-weight: 800;
+        }
+
+        /* STATISTICS */
+
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 15px;
+            height: 100%;
+            border: 1px solid #edf0f5;
+        }
+
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eff6ff;
+            color: var(--primary);
+            border-radius: 12px;
+            font-size: 21px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h3 {
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        /* PAYMENT TABLE */
+
+        .section-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #edf0f5;
+        }
+
+        .table {
+            vertical-align: middle;
+        }
+
+            .table th {
+                color: #64748b;
+                font-size: 12px;
+                text-transform: uppercase;
+                white-space: nowrap;
+                background: #f8fafc;
+                padding: 14px 12px;
+            }
+
+            .table td {
+                vertical-align: middle;
+                font-size: 13px;
+                padding: 15px 12px;
+            }
+
+            .table tbody tr:hover {
+                background: #f8fafc;
+            }
+
+        /* STATUS BADGES */
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .status-success {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-failed {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-refunded {
+            background: #e0e7ff;
+            color: #4338ca;
+        }
+
+        /* SEARCH AND FILTER */
+
+        .search-input,
+        .filter-select {
+            height: 43px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+            .btn-primary:hover {
+                background: #1d4ed8;
+                border-color: #1d4ed8;
+            }
+
+        /* EMPTY STATE */
+
+        .empty-state {
+            padding: 55px 20px;
+            text-align: center;
+        }
+
+            .empty-state i {
+                color: #94a3b8;
+            }
+
+        /* FOOTER */
+
+        .page-footer {
+            color: #94a3b8;
+            font-size: 12px;
+            text-align: center;
+            padding: 25px 0 5px;
+        }
+
+        /* RESPONSIVE SIDEBAR */
+
+        @@media(max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+                .sidebar.show {
+                    transform: translateX(0);
+                }
+
+            .overlay.show {
+                display: block;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px 15px;
+            }
+
+            .mobile-header {
+                display: flex;
+            }
+
+            .section-card {
+                padding: 17px;
+            }
+        }
+
+        @@media(max-width: 576px) {
+            .stat-card {
+                padding: 17px;
+            }
+
+                .stat-card h3 {
+                    font-size: 21px;
+                }
+
+            .page-heading {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- MOBILE OVERLAY -->
+
+    <div class="overlay"
+         id="sidebarOverlay"
+         onclick="closeSidebar()">
+    </div>
+
+    <!-- CUSTOMER SIDEBAR -->
+
+    <aside class="sidebar" id="customerSidebar">
+
+        <div class="brand">
+            <i class="bi bi-ticket-perforated-fill"></i>
+            StarEvents
+        </div>
+
+        <div class="customer-info">
+            <div class="fw-bold">
+                <i class="bi bi-person-circle me-2 text-primary"></i>
+                @customerName
+            </div>
+            <small>Customer Account</small>
+        </div>
+
+        <div class="menu-label">CUSTOMER MENU</div>
+
+        <nav class="sidebar-menu">
+
+            <a href="@Url.Action("Index", "Customer")">
+                <i class="bi bi-grid"></i>
+                Dashboard
+            </a>
+
+            <a href="@Url.Action("BrowseEvents", "Customer")">
+                <i class="bi bi-calendar-event"></i>
+                Browse Events
+            </a>
+
+            <a href="@Url.Action("MyBookings", "Customer")">
+                <i class="bi bi-ticket"></i>
+                My Bookings
+            </a>
+
+            <a href="@Url.Action("MyETickets", "Customer")">
+                <i class="bi bi-qr-code"></i>
+                My E-Tickets
+            </a>
+
+            <a href="@Url.Action("PaymentHistory", "Customer")"
+               class="active">
+                <i class="bi bi-credit-card"></i>
+                Payment History
+            </a>
+
+            <a href="@Url.Action("LoyaltyPoints", "Customer")">
+                <i class="bi bi-award"></i>
+                Loyalty Points
+            </a>
+
+            <a href="@Url.Action("Profile", "Customer")">
+                <i class="bi bi-person-circle"></i>
+                My Profile
+            </a>
+
+        </nav>
+
+        <a href="@Url.Action("Logout", "Account")"
+           class="logout-link">
+            <i class="bi bi-box-arrow-right"></i>
+            Logout
+        </a>
+
+    </aside>
+
+    <!-- MOBILE HEADER -->
+
+    <header class="mobile-header">
+
+        <div class="fw-bold text-primary fs-5">
+            <i class="bi bi-ticket-perforated-fill me-1"></i>
+            StarEvents
+        </div>
+
+        <button type="button"
+                class="mobile-menu-btn"
+                onclick="openSidebar()">
+            <i class="bi bi-list"></i>
+        </button>
+
+    </header>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- PAGE HEADING -->
+
+        <div class="d-flex flex-wrap justify-content-between
+                    align-items-center gap-3 mb-4">
+
+            <div>
+                <h3 class="page-heading mb-1">
+                    Payment History
+                </h3>
+
+                <p class="text-muted mb-0">
+                    View your ticket booking payment transactions.
+                </p>
+            </div>
+
+            <a href="@Url.Action("BrowseEvents", "Customer")"
+               class="btn btn-primary px-3 py-2">
+
+                <i class="bi bi-plus-circle me-2"></i>
+                Book Tickets
+
+            </a>
+
+        </div>
+
+        <!-- ERROR MESSAGE -->
+
+        @if (TempData["PaymentError"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                @TempData["PaymentError"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+            </div>
+        }
+
+        <!-- SUCCESS MESSAGE -->
+
+        @if (TempData["PaymentSuccess"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="bi bi-check-circle me-2"></i>
+                @TempData["PaymentSuccess"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+            </div>
+        }
+
+        <!-- STATISTICS -->
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+
+                    <div class="text-muted small">
+                        Displayed Payments
+                    </div>
+
+                    <h3>@totalPayments</h3>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+
+                    <div class="text-muted small">
+                        Successful Payments
+                    </div>
+
+                    <h3>@successfulPayments</h3>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-currency-exchange"></i>
+                    </div>
+
+                    <div class="text-muted small">
+                        Successful Amount
+                    </div>
+
+                    <h3 class="fs-4">
+                        LKR @successfulAmount.ToString("N2")
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PAYMENT RECORDS -->
+
+        <div class="section-card">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-2 mb-3">
+
+                <div>
+                    <h5 class="fw-bold mb-1">
+                        Transaction Records
+                    </h5>
+
+                    <p class="text-muted small mb-0">
+                        Your ticket booking payment details.
+                    </p>
+                </div>
+
+                <span class="text-muted small">
+                    @totalPayments transaction(s)
+                </span>
+
+            </div>
+
+            <!-- SEARCH AND FILTER -->
+
+            @using (Html.BeginForm(
+                "PaymentHistory",
+                "Customer",
+                FormMethod.Get,
+                new { @class = "row g-2 mb-4" }))
+            {
+                <div class="col-lg-6">
+
+                    <input type="text"
+                           name="searchTerm"
+                           value="@Model.SearchTerm"
+                           class="form-control search-input"
+                           placeholder="Search booking or transaction reference..." />
+
+                </div>
+
+                <div class="col-lg-3">
+
+                    <select name="statusFilter"
+                            class="form-select filter-select">
+
+                        <option value="">All Payment Statuses</option>
+
+                        <option value="PENDING"
+                                @(Model.StatusFilter == "PENDING" ? "selected" : "")>
+                            Pending
+                        </option>
+
+                        <option value="SUCCESS"
+                                @(Model.StatusFilter == "SUCCESS" ? "selected" : "")>
+                            Success
+                        </option>
+
+                        <option value="FAILED"
+                                @(Model.StatusFilter == "FAILED" ? "selected" : "")>
+                            Failed
+                        </option>
+
+                        <option value="REFUNDED"
+                                @(Model.StatusFilter == "REFUNDED" ? "selected" : "")>
+                            Refunded
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-lg-3 d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary flex-grow-1">
+
+                        <i class="bi bi-search me-1"></i>
+                        Search
+
+                    </button>
+
+                    <a href="@Url.Action("PaymentHistory", "Customer")"
+                       class="btn btn-outline-secondary">
+
+                        <i class="bi bi-arrow-counterclockwise"></i>
+
+                    </a>
+
+                </div>
+            }
+
+            <!-- PAYMENT TABLE -->
+
+            @if (payments.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Payment ID</th>
+                                <th>Event</th>
+                                <th>Booking Reference</th>
+                                <th>Payment Method</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var payment in payments)
+                            {
+                                string statusClass = "status-pending";
+
+                                if (payment.PaymentStatus == "SUCCESS")
+                                {
+                                    statusClass = "status-success";
+                                }
+                                else if (payment.PaymentStatus == "FAILED")
+                                {
+                                    statusClass = "status-failed";
+                                }
+                                else if (payment.PaymentStatus == "REFUNDED")
+                                {
+                                    statusClass = "status-refunded";
+                                }
+
+                                <tr>
+
+                                    <td class="fw-bold">
+                                        #@payment.PaymentID
+                                    </td>
+
+                                    <td>
+                                        <div class="fw-semibold">
+                                            @payment.EventName
+                                        </div>
+
+                                        <small class="text-muted">
+                                            @payment.TicketQuantity ticket(s)
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        <span class="fw-semibold">
+                                            @payment.BookingReference
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @payment.PaymentMethod
+                                    </td>
+
+                                    <td class="fw-bold">
+                                        LKR @payment.PaymentAmount.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        <span class="status-badge @statusClass">
+                                            @payment.PaymentStatus
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @payment.CreatedAt.ToString("dd MMM yyyy")
+
+                                        <small class="d-block text-muted">
+                                            @payment.CreatedAt.ToString("hh:mm tt")
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        <a href="@Url.Action(
+                                            "PaymentDetails",
+                                            "Customer",
+                                            new { id = payment.PaymentID })"
+                                           class="btn btn-sm btn-outline-primary">
+
+                                            <i class="bi bi-eye me-1"></i>
+                                            View
+
+                                        </a>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <!-- EMPTY STATE -->
+
+                <div class="empty-state">
+
+                    <i class="bi bi-credit-card display-3"></i>
+
+                    <h5 class="fw-bold mt-3">
+                        No Payment Records Found
+                    </h5>
+
+                    <p class="text-muted">
+                        Your payment transactions will appear here
+                        after you make a ticket booking.
+                    </p>
+
+                    <a href="@Url.Action("BrowseEvents", "Customer")"
+                       class="btn btn-primary px-4 py-2">
+
+                        <i class="bi bi-calendar-event me-2"></i>
+                        Browse Events
+
+                    </a>
+
+                </div>
+            }
+
+        </div>
+
+        <!-- FOOTER -->
+
+        <div class="page-footer">
+            &copy; @DateTime.Now.Year StarEvents. All rights reserved.
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function openSidebar() {
+            document.getElementById("customerSidebar")
+                .classList.add("show");
+
+            document.getElementById("sidebarOverlay")
+                .classList.add("show");
+        }
+
+        function closeSidebar() {
+            document.getElementById("customerSidebar")
+                .classList.remove("show");
+
+            document.getElementById("sidebarOverlay")
+                .classList.remove("show");
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,964 @@
+﻿
+@model StarEvents.Models.OrganizerBookingViewModel
+
+@{
+    Layout = null;
+    ViewBag.Title = "My Bookings";
+
+    Func<string, string, string> activeClass =
+        (controller, action) =>
+        {
+            string currentController =
+                ViewContext.RouteData.Values["controller"].ToString();
+
+            string currentAction =
+                ViewContext.RouteData.Values["action"].ToString();
+
+            return currentController == controller &&
+                   currentAction == action ? "active" : "";
+        };
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>My Bookings | StarEvents</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet" />
+
+    <style>
+        body {
+            background: #f5f8ff;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #263247;
+        }
+
+        /* ================= SIDEBAR ================= */
+
+        .sidebar {
+            width: 260px;
+            min-width: 260px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border-right: 1px solid #e5e7eb;
+            overflow-y: auto;
+            z-index: 1050;
+            transition: left .3s ease;
+        }
+
+        .sidebar-header {
+            min-height: 75px;
+            padding: 0 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        .brand-logo {
+            text-decoration: none;
+            color: #2563eb;
+            font-size: 22px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            font-size: 27px;
+        }
+
+        .btn-close-sidebar {
+            border: 0;
+            background: transparent;
+            color: #64748b;
+            font-size: 21px;
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 22px 20px;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        .user-avatar {
+            width: 43px;
+            height: 43px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #dbeafe;
+            color: #2563eb;
+            font-size: 21px;
+            flex-shrink: 0;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 700;
+            max-width: 155px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-info small {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 15px 12px;
+        }
+
+        .sidebar-label {
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 15px 12px 8px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            color: #475569;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+            .sidebar-link i {
+                font-size: 17px;
+            }
+
+            .sidebar-link:hover {
+                background: #eff6ff;
+                color: #2563eb;
+            }
+
+            .sidebar-link.active {
+                background: #2563eb;
+                color: #fff;
+            }
+
+        .sidebar-bottom {
+            padding: 15px 12px;
+            border-top: 1px solid #eef0f4;
+        }
+
+        .logout-link:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        /* ================= MAIN CONTENT ================= */
+
+        main {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .page-container {
+            max-width: 1600px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 35px 30px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+            .page-heading h3 {
+                font-weight: 700;
+                margin-bottom: 5px;
+                color: #24334b;
+            }
+
+        .back-link {
+            text-decoration: none;
+            color: #52627a;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+            .back-link:hover {
+                color: #2563eb;
+            }
+
+        /* ================= FILTERS ================= */
+
+        .filter-card,
+        .table-card {
+            background: #fff;
+            border: 1px solid #e8edf4;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(30, 50, 80, .04);
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #536176;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 43px;
+            border-color: #dce3ed;
+            font-size: 14px;
+        }
+
+            .form-control:focus,
+            .form-select:focus {
+                border-color: #5488ed;
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
+            }
+
+        .btn-filter {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            min-height: 43px;
+            padding: 0 20px;
+            font-weight: 600;
+            border-radius: 7px;
+        }
+
+            .btn-filter:hover {
+                background: #1d4ed8;
+                color: #fff;
+            }
+
+        .btn-reset {
+            background: #eef2f7;
+            color: #42516a;
+            border: none;
+            min-height: 43px;
+            padding: 0 18px;
+            font-weight: 600;
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .btn-reset:hover {
+                background: #dfe7f2;
+                color: #263247;
+            }
+
+        /* ================= TABLE ================= */
+
+        .table-card {
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .table-heading {
+            padding: 20px 22px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+            .table-heading h5 {
+                font-size: 16px;
+                font-weight: 700;
+                margin: 0;
+                color: #263247;
+            }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .booking-table {
+            min-width: 1150px;
+            margin-bottom: 0;
+        }
+
+            .booking-table thead th {
+                background: #f8faff;
+                color: #68768b;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: .4px;
+                padding: 15px 16px;
+                white-space: nowrap;
+                border-bottom: 1px solid #e9edf4;
+            }
+
+            .booking-table tbody td {
+                padding: 16px;
+                font-size: 13px;
+                vertical-align: middle;
+                border-color: #edf0f5;
+            }
+
+            .booking-table tbody tr:hover {
+                background: #fafcff;
+            }
+
+        .booking-reference {
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+        .customer-name {
+            font-weight: 600;
+            color: #29364b;
+        }
+
+        .customer-email {
+            color: #8490a1;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        /* ================= STATUS BADGES ================= */
+
+        .status-badge,
+        .payment-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #997000;
+        }
+
+        .status-confirmed {
+            background: #d1f7e2;
+            color: #147443;
+        }
+
+        .status-cancelled {
+            background: #ffe0e0;
+            color: #b42318;
+        }
+
+        .status-expired {
+            background: #e9edf2;
+            color: #596579;
+        }
+
+        .payment-badge {
+            background: #e8efff;
+            color: #315db4;
+        }
+
+        /* ================= EMPTY STATE ================= */
+
+        .empty-state {
+            text-align: center;
+            padding: 65px 20px;
+        }
+
+            .empty-state i {
+                font-size: 42px;
+                color: #aab5c5;
+            }
+
+            .empty-state h6 {
+                font-weight: 700;
+                margin-top: 15px;
+            }
+
+            .empty-state p {
+                color: #8792a3;
+                font-size: 13px;
+            }
+
+        .total-count {
+            color: #758196;
+            font-size: 13px;
+        }
+
+        /* ================= MOBILE ================= */
+
+        @@media (max-width: 767.98px) {
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: -280px;
+                width: 260px;
+                min-width: 260px;
+                height: 100vh;
+            }
+
+                .sidebar.show {
+                    left: 0;
+                }
+
+            .sidebar-overlay {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, .45);
+                opacity: 0;
+                visibility: hidden;
+                transition: all .3s ease;
+                z-index: 1040;
+            }
+
+                .sidebar-overlay.show {
+                    opacity: 1;
+                    visibility: visible;
+                }
+
+            main {
+                width: 100%;
+            }
+
+            .page-container {
+                padding: 22px 14px;
+            }
+
+            .filter-card {
+                padding: 16px;
+            }
+
+            .page-heading h3 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="d-flex flex-column flex-md-row min-vh-100">
+
+        <!-- ================= MOBILE NAVBAR ================= -->
+
+        <nav class="navbar bg-white border-bottom shadow-sm px-3 d-md-none">
+
+            <button type="button"
+                    class="btn btn-outline-primary"
+                    id="openSidebar"
+                    aria-label="Open menu">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+
+            <span class="fw-bold text-primary ms-3">StarEvents</span>
+
+            <span class="ms-auto small text-secondary">
+                @Session["FullName"]
+            </span>
+
+        </nav>
+
+        <!-- ================= SIDEBAR OVERLAY ================= -->
+
+        <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+        <!-- ================= SIDEBAR ================= -->
+
+        <aside id="sidebar" class="sidebar">
+
+            <div class="sidebar-header">
+
+                <a href="@Url.Action("Index", "Organizer")"
+                   class="brand-logo">
+
+                    <span class="brand-icon">
+                        <i class="bi bi-ticket-perforated-fill"></i>
+                    </span>
+
+                    <span>StarEvents</span>
+
+                </a>
+
+                <button type="button"
+                        class="btn-close-sidebar d-md-none"
+                        id="closeSidebar"
+                        aria-label="Close sidebar">
+
+                    <i class="bi bi-x-lg"></i>
+
+                </button>
+
+            </div>
+
+            <!-- ORGANIZER PROFILE -->
+
+            <div class="sidebar-user">
+
+                <div class="user-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+
+                <div class="user-info">
+
+                    <div class="user-name">
+                        @(Session["FullName"] ?? "Organizer")
+                    </div>
+
+                    <small>EVENT ORGANIZER</small>
+
+                </div>
+
+            </div>
+
+            <!-- ORGANIZER NAVIGATION -->
+
+            <nav class="sidebar-nav">
+
+                <div class="sidebar-label">MAIN MENU</div>
+
+                <a href="@Url.Action("Index", "Organizer")"
+                   class="sidebar-link @activeClass("Organizer", "Index")">
+
+                    <i class="bi bi-grid"></i>
+                    <span>Dashboard</span>
+
+                </a>
+
+                <a href="@Url.Action("ManageEvents", "Organizer")"
+                   class="sidebar-link @activeClass("Organizer", "ManageEvents")">
+
+                    <i class="bi bi-calendar-event"></i>
+                    <span>Manage My Events</span>
+
+                </a>
+
+                <a href="@Url.Action("ManageTickets", "Organizer")" class="sidebar-link @activeClass("Organizer", "ManageTickets")">
+                    <i class="bi bi-ticket-perforated"></i>
+                    Manage Tickets
+                </a>
+
+                <a href="@Url.Action("Bookings", "Organizer")"
+                   class="sidebar-link @activeClass("Organizer", "Bookings")">
+
+                    <i class="bi bi-ticket-perforated"></i>
+                    <span>Bookings</span>
+
+                </a>
+
+                <a href="@Url.Action("ScanTickets", "Organizer")" class="sidebar-link @activeClass("Organizer", "ScanTickets")">
+                    <i class="bi bi-qr-code-scan"></i>
+                    <span>Scan Tickets</span>
+                </a>
+
+                <a href="@Url.Action("SalesReports", "Organizer")"
+                   class="sidebar-link @activeClass("Organizer", "SalesReports")">
+
+                    <i class="bi bi-graph-up"></i>
+                    <span>Sales Reports</span>
+
+                </a>
+
+                <div class="sidebar-label">ACCOUNT</div>
+
+                <a href="@Url.Action("Profile", "Organizer")"
+                   class="sidebar-link @activeClass("Organizer", "Profile")">
+
+                    <i class="bi bi-person-circle"></i>
+                    <span>My Profile</span>
+
+                </a>
+
+            </nav>
+
+            <!-- LOGOUT -->
+
+            <div class="sidebar-bottom">
+
+                <a href="@Url.Action("Logout", "Account")"
+                   class="sidebar-link logout-link">
+
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Logout</span>
+
+                </a>
+
+            </div>
+
+        </aside>
+
+        <!-- ================= MAIN CONTENT ================= -->
+
+        <main class="flex-grow-1">
+
+            <div class="page-container">
+
+                <!-- PAGE HEADING -->
+
+                <div class="page-heading">
+
+                    <div>
+
+                       
+
+                        <h3 class="mt-3">My Bookings</h3>
+
+                        <p class="text-muted mb-0">
+                            View customer bookings for your events
+                        </p>
+
+                    </div>
+
+                    <div>
+
+                        <span class="total-count">
+
+                            <i class="bi bi-ticket-perforated me-1"></i>
+
+                            @(Model.Bookings == null ? 0 : Model.Bookings.Count)
+                            booking records
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- ================= SEARCH AND FILTERS ================= -->
+
+                <div class="filter-card">
+
+                    <form method="get"
+                          action="@Url.Action("Bookings", "Organizer")">
+
+                        <div class="row g-3 align-items-end">
+
+                            <!-- SEARCH -->
+
+                            <div class="col-lg-4 col-md-6">
+
+                                <label class="form-label">
+                                    Search Bookings
+                                </label>
+
+                                <input type="text"
+                                       name="search"
+                                       class="form-control"
+                                       placeholder="Booking reference, customer or event..."
+                                       value="@Model.Search" />
+
+                            </div>
+
+                            <!-- EVENT FILTER -->
+
+                            <div class="col-lg-3 col-md-6">
+
+                                <label class="form-label">
+                                    Filter by Event
+                                </label>
+
+                                <select name="eventId"
+                                        class="form-select">
+
+                                    @foreach (var ev in Model.Events)
+                                    {
+                                        <option value="@ev.Value"
+                                                @(ev.Value == Model.EventID.ToString() ? "selected" : "")>
+
+                                            @ev.Text
+
+                                        </option>
+                                    }
+
+                                </select>
+
+                            </div>
+
+                            <!-- STATUS FILTER -->
+
+                            <div class="col-lg-2 col-md-6">
+
+                                <label class="form-label">
+                                    Booking Status
+                                </label>
+
+                                @Html.DropDownListFor(
+                                         m => m.Status,
+                                         Model.BookingStatuses,
+                                         new { @class = "form-select" }
+                                     )
+
+                            </div>
+
+                            <!-- BUTTONS -->
+
+                            <div class="col-lg-3 col-md-6 d-flex gap-2">
+
+                                <button type="submit"
+                                        class="btn btn-filter flex-grow-1">
+
+                                    <i class="bi bi-search me-1"></i>
+                                    Search
+
+                                </button>
+
+                                <a href="@Url.Action("Bookings", "Organizer")"
+                                   class="btn btn-reset"
+                                   title="Reset Filters">
+
+                                    <i class="bi bi-arrow-clockwise"></i>
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <!-- ================= BOOKINGS TABLE ================= -->
+
+                <div class="table-card">
+
+                    <div class="table-heading d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                        <h5>
+
+                            <i class="bi bi-list-ul me-2 text-primary"></i>
+                            Booking Records
+
+                        </h5>
+
+                        <span class="total-count">
+
+                            @(Model.Bookings == null ? 0 : Model.Bookings.Count)
+                            records found
+
+                        </span>
+
+                    </div>
+
+                    @if (Model.Bookings != null && Model.Bookings.Count > 0)
+                    {
+                        <div class="table-responsive">
+
+                            <table class="table booking-table">
+
+                                <thead>
+
+                                    <tr>
+                                        <th>Booking Reference</th>
+                                        <th>Customer</th>
+                                        <th>Event</th>
+                                        <th>Booking Date</th>
+                                        <th>Tickets</th>
+                                        <th>Event Subtotal</th>
+                                        <th>Booking Status</th>
+                                        <th>Payment Status</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var item in Model.Bookings)
+                                    {
+                                        string statusClass = "status-pending";
+
+                                        if (item.BookingStatus == "CONFIRMED")
+                                        {
+                                            statusClass = "status-confirmed";
+                                        }
+                                        else if (item.BookingStatus == "CANCELLED")
+                                        {
+                                            statusClass = "status-cancelled";
+                                        }
+                                        else if (item.BookingStatus == "EXPIRED")
+                                        {
+                                            statusClass = "status-expired";
+                                        }
+
+                                        <tr>
+
+                                            <!-- BOOKING REFERENCE -->
+
+                                            <td>
+
+                                                <span class="booking-reference">
+                                                    @item.BookingReference
+                                                </span>
+
+                                            </td>
+
+                                            <!-- CUSTOMER -->
+
+                                            <td>
+
+                                                <div class="customer-name">
+                                                    @item.CustomerName
+                                                </div>
+
+                                                <div class="customer-email">
+                                                    @item.CustomerEmail
+                                                </div>
+
+                                            </td>
+
+                                            <!-- EVENT -->
+
+                                            <td>
+                                                <strong>@item.EventName</strong>
+                                            </td>
+
+                                            <!-- BOOKING DATE -->
+
+                                            <td>
+
+                                                @item.BookingDate.ToString("dd MMM yyyy")
+
+                                                <div class="text-muted small">
+                                                    @item.BookingDate.ToString("hh:mm tt")
+                                                </div>
+
+                                            </td>
+
+                                            <!-- TICKET QUANTITY -->
+
+                                            <td>
+
+                                                <span class="fw-semibold">
+                                                    @item.TicketQuantity
+                                                </span>
+
+                                            </td>
+
+                                            <!-- SUBTOTAL -->
+
+                                            <td>
+
+                                                <strong>
+                                                    LKR @item.OrganizerSubtotal.ToString("N2")
+                                                </strong>
+
+                                            </td>
+
+                                            <!-- BOOKING STATUS -->
+
+                                            <td>
+
+                                                <span class="status-badge @statusClass">
+                                                    @item.BookingStatus
+                                                </span>
+
+                                            </td>
+
+                                            <!-- PAYMENT STATUS -->
+
+                                            <td>
+
+                                                <span class="payment-badge">
+                                                    @item.PaymentStatus
+                                                </span>
+
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- EMPTY STATE -->
+
+                        <div class="empty-state">
+
+                            <i class="bi bi-calendar2-x"></i>
+
+                            <h6>No Bookings Found</h6>
+
+                            <p>
+                                There are no bookings matching your search criteria.
+                            </p>
+
+                           
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ================= JAVASCRIPT ================= -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("sidebarOverlay");
+
+        const openButton = document.getElementById("openSidebar");
+        const closeButton = document.getElementById("closeSidebar");
+
+        function openSidebar() {
+            sidebar.classList.add("show");
+            overlay.classList.add("show");
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove("show");
+            overlay.classList.remove("show");
+        }
+
+        openButton.addEventListener("click", openSidebar);
+
+        closeButton.addEventListener("click", closeSidebar);
+
+        overlay.addEventListener("click", closeSidebar);
+
+    </script>
+
+</body>
+</html>

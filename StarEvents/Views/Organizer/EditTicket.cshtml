@@ -1,0 +1,325 @@
+﻿
+@model StarEvents.Models.OrganizerTicketFormViewModel
+
+@{
+    Layout = null;
+    ViewBag.Title = "Edit Ticket";
+    string organizerName = Session["FullName"] == null
+        ? "Organizer" : Session["FullName"].ToString();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Edit Ticket | StarEvents</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style>
+        body {
+            margin: 0;
+            background: #f4f7fb;
+            color: #172033;
+            font-family: Arial,sans-serif;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 255px;
+            height: 100vh;
+            padding: 25px 17px;
+            background: #102b50;
+            color: white;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 12px 28px;
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #2563eb;
+        }
+
+        .menu-label {
+            padding: 10px 13px;
+            color: #9db0c9;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-link-custom {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 14px;
+            margin-bottom: 5px;
+            border-radius: 9px;
+            color: #d5e0ee;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+            .nav-link-custom:hover, .nav-link-custom.active {
+                color: white;
+                background: #2563eb;
+            }
+
+            .nav-link-custom i {
+                font-size: 18px;
+            }
+
+        .sidebar-user {
+            position: absolute;
+            bottom: 22px;
+            left: 17px;
+            right: 17px;
+            padding: 13px;
+            border-top: 1px solid rgba(255,255,255,.15);
+            color: #d5e0ee;
+            font-size: 13px;
+        }
+
+        .main {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 72px;
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            border-bottom: 1px solid #e8edf4;
+        }
+
+        .content {
+            max-width: 1050px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .page-title {
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .muted {
+            color: #8290a4;
+            font-size: 14px;
+        }
+
+        .form-card {
+            background: white;
+            border: 1px solid #e9edf4;
+            border-radius: 14px;
+            padding: 28px;
+            margin-top: 25px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #34445b;
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            min-height: 45px;
+            border-color: #dfe5ee;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        textarea.form-control {
+            min-height: 105px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            border-radius: 8px;
+            padding: 11px 18px;
+            font-weight: 600;
+        }
+
+            .btn-primary:hover {
+                background: #1d4ed8;
+                border-color: #1d4ed8;
+            }
+
+        .btn-light {
+            border: 1px solid #dfe5ee;
+            border-radius: 8px;
+            padding: 11px 18px;
+        }
+
+        .field-validation-error {
+            color: #dc3545;
+            font-size: 12px;
+        }
+
+        .validation-summary-errors {
+            color: #dc3545;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .info-box {
+            padding: 14px;
+            background: #f1f6ff;
+            border-radius: 9px;
+            font-size: 13px;
+            color: #36527b;
+        }
+
+        @@media(max-width:900px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .content {
+                padding: 22px 16px;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+        }
+
+        @@media(max-width:576px) {
+            .form-card {
+                padding: 19px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon"><i class="bi bi-ticket-perforated-fill"></i></span>
+            <span>StarEvents</span>
+        </div>
+        <div class="menu-label">Organizer Menu</div>
+        <a href="@Url.Action("Dashboard","Organizer")" class="nav-link-custom"><i class="bi bi-grid"></i> Dashboard</a>
+        <a href="@Url.Action("ManageEvents","Organizer")" class="nav-link-custom"><i class="bi bi-calendar-event"></i> Manage My Events</a>
+        <a href="@Url.Action("ManageTickets","Organizer")" class="nav-link-custom active"><i class="bi bi-ticket-perforated"></i> Manage Tickets</a>
+        <a href="@Url.Action("ManageBookings","Organizer")" class="nav-link-custom"><i class="bi bi-journal-check"></i> Bookings</a>
+        <a href="@Url.Action("SalesReports","Organizer")" class="nav-link-custom"><i class="bi bi-graph-up"></i> Sales Reports</a>
+        <a href="@Url.Action("Profile","Organizer")" class="nav-link-custom"><i class="bi bi-person-circle"></i> My Profile</a>
+        <a href="@Url.Action("Logout","Account")" class="nav-link-custom"><i class="bi bi-box-arrow-left"></i> Logout</a>
+        <div class="sidebar-user"><i class="bi bi-person-circle me-2"></i>@organizerName<div class="small text-white-50 mt-1">Organizer Account</div></div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <strong><i class="bi bi-ticket-perforated me-2"></i>Organizer Portal</strong>
+            <span class="small text-secondary"><i class="bi bi-person-circle me-1"></i>@organizerName</span>
+        </header>
+
+        <div class="content">
+            <a href="@Url.Action("ManageTickets","Organizer")" class="text-decoration-none small">
+                <i class="bi bi-arrow-left me-1"></i> Back to Manage Tickets
+            </a>
+
+            <div class="mt-3">
+                <h2 class="page-title">Edit Ticket Type</h2>
+                <p class="muted">Update the price, description and quantity of this ticket type.</p>
+            </div>
+
+            <div class="form-card">
+                <h5 class="fw-bold mb-1">Ticket Information</h5>
+                <p class="muted mb-4">Update the ticket information below.</p>
+
+                @using (Html.BeginForm("EditTicket", "Organizer", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(m => m.TicketID)
+
+                    @Html.ValidationSummary(false, "", new { @class = "validation-summary-errors" })
+
+                    <div class="mb-3">
+                        <label class="form-label">Event</label>
+                        @Html.DropDownListFor(m => m.EventID, Model.Events,
+                                 new { @class = "form-select", disabled = "disabled" })
+                        @Html.HiddenFor(m => m.EventID)
+                        <div class="form-text">A ticket type cannot be moved to another event.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ticket Type <span class="text-danger">*</span></label>
+                        @Html.TextBoxFor(m => m.TicketType,
+                                 new { @class = "form-control", maxlength = "100" })
+                        @Html.ValidationMessageFor(m => m.TicketType)
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        @Html.TextAreaFor(m => m.Description,
+                                 new { @class = "form-control", maxlength = "255" })
+                        @Html.ValidationMessageFor(m => m.Description)
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Ticket Price (LKR) <span class="text-danger">*</span></label>
+                            @Html.TextBoxFor(m => m.TicketPrice,
+                                     new { @class = "form-control", type = "number", min = "0.01", step = "0.01" })
+                            @Html.ValidationMessageFor(m => m.TicketPrice)
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Total Quantity <span class="text-danger">*</span></label>
+                            @Html.TextBoxFor(m => m.TotalQuantity,
+                                     new { @class = "form-control", type = "number", min = Model.SoldQuantity, step = "1" })
+                            @Html.ValidationMessageFor(m => m.TotalQuantity)
+                        </div>
+                    </div>
+
+                    <div class="info-box mt-4">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>@Model.SoldQuantity</strong> tickets have already been sold.
+                        The total quantity cannot be reduced below this number.
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
+                        <a href="@Url.Action("ManageTickets","Organizer")" class="btn btn-light">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i> Save Changes
+                        </button>
+                    </div>
+                }
+            </div>
+
+            <div class="text-center text-secondary small mt-4">
+                &copy; @DateTime.Now.Year StarEvents. All rights reserved.
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

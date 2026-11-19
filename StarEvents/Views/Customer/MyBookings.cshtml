@@ -1,0 +1,771 @@
+﻿
+@using System.Linq
+@model StarEvents.Models.CustomerBookingHistoryListViewModel
+
+@{
+    Layout = null;
+    ViewBag.Title = "My Bookings";
+
+    var customerName = Convert.ToString(Session["FullName"]);
+    if (string.IsNullOrWhiteSpace(customerName))
+    {
+        customerName = "Customer";
+    }
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>My Bookings | StarEvents</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --sidebar-width: 260px;
+            --background: #f5f7fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #fff;
+            border-right: 1px solid #e5e7eb;
+            padding: 24px 16px;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            transition: transform .3s ease;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            color: var(--primary);
+            padding: 0 12px 28px;
+        }
+
+        .customer-info {
+            background: #eff6ff;
+            border-radius: 12px;
+            padding: 13px;
+            margin-bottom: 24px;
+        }
+
+            .customer-info small {
+                color: #64748b;
+            }
+
+        .menu-label {
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 700;
+            padding: 0 12px;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+            .sidebar-menu a {
+                text-decoration: none;
+                color: #475569;
+                padding: 12px 14px;
+                border-radius: 9px;
+                font-size: 14px;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                transition: .2s;
+            }
+
+                .sidebar-menu a:hover,
+                .sidebar-menu a.active {
+                    color: var(--primary);
+                    background: #eff6ff;
+                    font-weight: 600;
+                }
+
+            .sidebar-menu i {
+                font-size: 18px;
+            }
+
+        .logout-link {
+            margin-top: auto;
+            text-decoration: none;
+            color: #dc2626;
+            padding: 12px 14px;
+            border-radius: 9px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+            .logout-link i {
+                font-size: 18px;
+            }
+
+            .logout-link:hover {
+                color: #b91c1c;
+                background: #fef2f2;
+            }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .mobile-header {
+            display: none;
+            background: white;
+            padding: 14px 18px;
+            border-bottom: 1px solid #e5e7eb;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mobile-brand {
+            color: var(--primary);
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .mobile-menu-btn {
+            border: 0;
+            background: #eff6ff;
+            color: var(--primary);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 21px;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, .5);
+            z-index: 1040;
+        }
+
+        .page-container {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 0 5px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 27px;
+        }
+
+        .page-title {
+            color: #102b55;
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 7px;
+        }
+
+        .page-subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .customer-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 13px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .section-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(20,45,85,.035);
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 22px;
+        }
+
+        .section-icon {
+            width: 43px;
+            height: 43px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 20px;
+        }
+
+        .section-title {
+            color: #102b55;
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .section-description {
+            color: #94a3b8;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 43px;
+            border: 1px solid #dce4ef;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+            .form-control:focus,
+            .form-select:focus {
+                border-color: #2563eb;
+                box-shadow: 0 0 0 .2rem rgba(37,99,235,.1);
+            }
+
+        .btn-search {
+            min-height: 43px;
+            padding: 9px 18px;
+            background: #2563eb;
+            color: white;
+            border: 0;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+            .btn-search:hover {
+                background: #1d4ed8;
+                color: white;
+            }
+
+        .booking-card {
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: .2s;
+        }
+
+            .booking-card:hover {
+                border-color: #bfdbfe;
+                box-shadow: 0 4px 14px rgba(37,99,235,.06);
+            }
+
+        .booking-reference {
+            color: #102b55;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .event-name {
+            color: #334155;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .booking-meta {
+            color: #718096;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .booking-amount {
+            color: #102b55;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-confirmed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-expired {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .status-other {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .btn-details {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 14px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 8px;
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+            .btn-details:hover {
+                background: #2563eb;
+                color: white;
+            }
+
+        .empty-state {
+            text-align: center;
+            padding: 55px 15px;
+            color: #718096;
+        }
+
+            .empty-state i {
+                font-size: 48px;
+                color: #93c5fd;
+            }
+
+            .empty-state h5 {
+                color: #102b55;
+                font-weight: 800;
+                margin-top: 15px;
+            }
+
+        .alert {
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 11px;
+            padding: 25px 0;
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+                .sidebar.show {
+                    transform: translateX(0);
+                }
+
+            .overlay.show {
+                display: block;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px 15px;
+            }
+
+            .mobile-header {
+                display: flex;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-title {
+                font-size: 23px;
+            }
+
+            .section-card {
+                padding: 19px;
+            }
+
+            .booking-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- MOBILE OVERLAY -->
+    <div class="overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <!-- CUSTOMER SIDEBAR -->
+    <aside class="sidebar" id="customerSidebar">
+
+        <div class="brand">
+            <i class="bi bi-ticket-perforated-fill"></i> StarEvents
+        </div>
+
+        <div class="customer-info">
+            <div class="fw-bold">
+                <i class="bi bi-person-circle me-2 text-primary"></i>
+                @customerName
+            </div>
+            <small>Customer Account</small>
+        </div>
+
+        <div class="menu-label">CUSTOMER MENU</div>
+
+        <nav class="sidebar-menu">
+
+            <a href="@Url.Action("Index", "Customer")">
+                <i class="bi bi-grid"></i> Dashboard
+            </a>
+
+            <a href="@Url.Action("BrowseEvents", "Customer")">
+                <i class="bi bi-calendar-event"></i> Browse Events
+            </a>
+
+            <a href="@Url.Action("MyBookings", "Customer")" class="active">
+                <i class="bi bi-ticket"></i> My Bookings
+            </a>
+
+            <a href="@Url.Action("MyETickets", "Customer")">
+                <i class="bi bi-qr-code"></i> My E-Tickets
+            </a>
+
+            <a href="@Url.Action("PaymentHistory", "Customer")">
+                <i class="bi bi-credit-card"></i> Payment History
+            </a>
+
+            <a href="@Url.Action("LoyaltyPoints", "Customer")">
+                <i class="bi bi-award"></i> Loyalty Points
+            </a>
+
+            <a href="@Url.Action("Profile", "Customer")">
+                <i class="bi bi-person-circle"></i> My Profile
+            </a>
+
+        </nav>
+
+        <a href="@Url.Action("Logout", "Account")" class="logout-link">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+
+    </aside>
+
+    <!-- MOBILE HEADER -->
+    <div class="mobile-header">
+        <div class="mobile-brand">
+            <i class="bi bi-ticket-perforated-fill"></i> StarEvents
+        </div>
+
+        <button type="button" class="mobile-menu-btn" onclick="toggleSidebar()">
+            <i class="bi bi-list"></i>
+        </button>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="page-container">
+
+            <div class="page-header">
+                <div>
+                    <h2 class="page-title">My Bookings</h2>
+                    <p class="page-subtitle">
+                        View and manage your event ticket bookings.
+                    </p>
+                </div>
+            </div>
+
+            @if (TempData["BookingSuccess"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    @TempData["BookingSuccess"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["BookingError"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>
+                    @TempData["BookingError"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- SEARCH AND FILTER -->
+            <div class="section-card mb-4">
+
+                <div class="section-heading">
+                    <div class="section-icon">
+                        <i class="bi bi-search"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="section-title">Find Your Bookings</h5>
+                        <p class="section-description">
+                            Search by booking reference or event name and filter by status.
+                        </p>
+                    </div>
+                </div>
+
+                @using (Html.BeginForm("MyBookings", "Customer", FormMethod.Get))
+                {
+                    <div class="row g-3 align-items-end">
+
+                        <div class="col-lg-6">
+                            <label class="form-label">Search</label>
+                            <input type="text"
+                                   name="searchTerm"
+                                   class="form-control"
+                                   value="@Model.SearchTerm"
+                                   placeholder="Enter booking reference or event name" />
+                        </div>
+
+                        <div class="col-lg-3">
+                            <label class="form-label">Booking Status</label>
+
+                            <select name="statusFilter" class="form-select">
+                                <option value="">All Statuses</option>
+                                <option value="PENDING" @(Model.StatusFilter == "PENDING" ? "selected" : "")>Pending</option>
+                                <option value="CONFIRMED" @(Model.StatusFilter == "CONFIRMED" ? "selected" : "")>Confirmed</option>
+                                <option value="CANCELLED" @(Model.StatusFilter == "CANCELLED" ? "selected" : "")>Cancelled</option>
+                                <option value="EXPIRED" @(Model.StatusFilter == "EXPIRED" ? "selected" : "")>Expired</option>
+                            </select>
+                        </div>
+
+                        <div class="col-lg-3 d-flex gap-2">
+                            <button type="submit" class="btn-search flex-grow-1">
+                                <i class="bi bi-search me-1"></i> Search
+                            </button>
+
+                            <a href="@Url.Action("MyBookings", "Customer")"
+                               class="btn btn-outline-secondary"
+                               title="Clear filters">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+            <!-- BOOKING LIST -->
+            <div class="section-card">
+
+                <div class="section-heading">
+                    <div class="section-icon">
+                        <i class="bi bi-calendar2-check"></i>
+                    </div>
+
+                    <div>
+                        <h5 class="section-title">Booking History</h5>
+                        <p class="section-description">
+                            Your previous and upcoming event reservations.
+                        </p>
+                    </div>
+                </div>
+
+                @if (Model.Bookings != null && Model.Bookings.Any())
+                {
+                    foreach (var booking in Model.Bookings)
+                    {
+                        string statusClass = "status-other";
+
+                        if (booking.BookingStatus == "PENDING")
+                        {
+                            statusClass = "status-pending";
+                        }
+                        else if (booking.BookingStatus == "CONFIRMED")
+                        {
+                            statusClass = "status-confirmed";
+                        }
+                        else if (booking.BookingStatus == "CANCELLED")
+                        {
+                            statusClass = "status-cancelled";
+                        }
+                        else if (booking.BookingStatus == "EXPIRED")
+                        {
+                            statusClass = "status-expired";
+                        }
+
+                        <div class="booking-card">
+
+                            <div class="row align-items-center g-3">
+
+                                <div class="col-lg-7">
+
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                        <span class="booking-reference">
+                                            @booking.BookingReference
+                                        </span>
+
+                                        <span class="status @statusClass">
+                                            @booking.BookingStatus
+                                        </span>
+                                    </div>
+
+                                    <div class="event-name mb-2">
+                                        <i class="bi bi-calendar-event me-1 text-primary"></i>
+                                        @booking.EventName
+                                    </div>
+
+                                    <div class="booking-meta">
+
+                                        <div>
+                                            <i class="bi bi-calendar3 me-2"></i>
+                                            Booked: @booking.BookingDate.ToString("dd MMM yyyy, hh:mm tt")
+                                        </div>
+
+                                        @if (booking.EventDate != DateTime.MinValue)
+                                        {
+                                            <div>
+                                                <i class="bi bi-clock me-2"></i>
+                                                Event: @booking.EventDate.ToString("dd MMM yyyy")
+                                                @booking.StartTime
+                                            </div>
+                                        }
+
+                                        <div>
+                                            <i class="bi bi-geo-alt me-2"></i>
+                                            @booking.VenueName
+
+                                            @if (!string.IsNullOrWhiteSpace(booking.Location))
+                                            {
+                                                <span> - @booking.Location</span>
+                                            }
+                                        </div>
+
+                                        <div>
+                                            <i class="bi bi-ticket-perforated me-2"></i>
+                                            @booking.TicketQuantity ticket(s)
+                                        </div>
+
+                                        <div>
+                                            <i class="bi bi-credit-card me-2"></i>
+                                            Payment: @booking.LatestPaymentStatus
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="col-lg-5 text-lg-end">
+
+                                    <div class="text-muted small mb-1">
+                                        Final Amount
+                                    </div>
+
+                                    <div class="booking-amount mb-3">
+                                        LKR @booking.FinalAmount.ToString("N2")
+                                    </div>
+
+                                    <a href="@Url.Action("BookingDetails", "Customer", new { id = booking.BookingID })"
+                                       class="btn-details">
+                                        <i class="bi bi-eye"></i>
+                                        View Details
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-calendar-x"></i>
+                        <h5>No Bookings Found</h5>
+                        <p>You have no bookings matching your search.</p>
+
+                      
+                    </div>
+                }
+
+            </div>
+
+            <div class="footer">
+                © @DateTime.Now.Year StarEvents. All rights reserved.
+            </div>
+
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("customerSidebar").classList.toggle("show");
+            document.getElementById("sidebarOverlay").classList.toggle("show");
+        }
+
+        function closeSidebar() {
+            document.getElementById("customerSidebar").classList.remove("show");
+            document.getElementById("sidebarOverlay").classList.remove("show");
+        }
+    </script>
+
+</body>
+</html>

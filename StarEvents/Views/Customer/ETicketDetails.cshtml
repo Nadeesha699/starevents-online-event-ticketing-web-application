@@ -1,0 +1,450 @@
+﻿@model StarEvents.Models.CustomerETicketViewModel
+
+@{
+    Layout = null;
+    ViewBag.Title = "E-Ticket Details";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>E-Ticket Details | StarEvents</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet" />
+
+    <style>
+        body {
+            background: #f5f7fb;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #fff;
+            border-right: 1px solid #e5e7eb;
+            padding: 25px 16px;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            color: #2563eb;
+            padding: 0 12px;
+            margin-bottom: 35px;
+        }
+
+        .sidebar-label {
+            color: #9ca3af;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 0 12px;
+            margin-bottom: 12px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            color: #64748b;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+            .sidebar a:hover,
+            .sidebar a.active {
+                background: #eff6ff;
+                color: #2563eb;
+            }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .ticket-paper {
+            max-width: 850px;
+            margin: auto;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0,0,0,.04);
+        }
+
+        .ticket-header {
+            background: #1d4ed8;
+            color: #fff;
+            padding: 28px;
+        }
+
+        .ticket-body {
+            padding: 30px;
+        }
+
+        .qr-section {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .qr-image {
+            width: 220px;
+            max-width: 100%;
+            height: auto;
+            background: #fff;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-weight: 700;
+            color: #1e293b;
+            overflow-wrap: anywhere;
+        }
+
+        .status-valid {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-used {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 15px;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+
+            .sidebar nav {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .sidebar a {
+                white-space: nowrap;
+            }
+
+            .sidebar-label {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px 15px;
+            }
+        }
+
+        @@media print {
+            body {
+                background: #fff;
+            }
+
+            .sidebar,
+            .page-actions {
+                display: none !important;
+            }
+
+            .main-content {
+                margin: 0;
+                padding: 0;
+            }
+
+            .ticket-paper {
+                box-shadow: none;
+                border: 1px solid #ccc;
+                max-width: 100%;
+            }
+
+            .ticket-header {
+                background: #1d4ed8 !important;
+                color: #fff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <i class="bi bi-ticket-perforated-fill me-2"></i>StarEvents
+        </div>
+
+        <div class="sidebar-label">CUSTOMER ACCOUNT</div>
+
+        <nav>
+            <a href="@Url.Action("Index", "Customer")">
+                <i class="bi bi-grid"></i> Dashboard
+            </a>
+
+            <a href="@Url.Action("BrowseEvents", "Customer")">
+                <i class="bi bi-calendar-event"></i> Browse Events
+            </a>
+
+            <a href="@Url.Action("MyBookings", "Customer")">
+                <i class="bi bi-journal-check"></i> My Bookings
+            </a>
+
+            <a class="active" href="@Url.Action("MyETickets", "Customer")">
+                <i class="bi bi-qr-code"></i> My E-Tickets
+            </a>
+
+            <a href="@Url.Action("PaymentHistory", "Customer")">
+                <i class="bi bi-credit-card"></i> Payment History
+            </a>
+
+            <a href="@Url.Action("Profile", "Customer")">
+                <i class="bi bi-person-circle"></i> My Profile
+            </a>
+
+            <a href="@Url.Action("Logout", "Account")">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </nav>
+
+    </aside>
+
+    <main class="main-content">
+
+        <div class="page-actions d-flex flex-wrap
+                    justify-content-between align-items-center mb-4 gap-2">
+
+            <div>
+                <h3 class="fw-bold mb-1">E-Ticket Details</h3>
+                <p class="text-muted mb-0">
+                    Your digital event admission ticket.
+                </p>
+            </div>
+
+            <div class="d-flex gap-2">
+
+                <a href="@Url.Action("MyETickets", "Customer")"
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Back
+                </a>
+
+                <button type="button"
+                        onclick="window.print()"
+                        class="btn btn-primary">
+                    <i class="bi bi-printer me-2"></i>Print Ticket
+                </button>
+
+            </div>
+        </div>
+
+        <div class="ticket-paper">
+
+            <div class="ticket-header">
+
+                <div class="d-flex justify-content-between
+                            align-items-center flex-wrap gap-3">
+
+                    <div>
+                        <h4 class="fw-bold mb-1">
+                            <i class="bi bi-ticket-perforated-fill me-2"></i>
+                            StarEvents
+                        </h4>
+
+                        <p class="mb-0 opacity-75">
+                            Official Electronic Event Ticket
+                        </p>
+                    </div>
+
+                    <div class="text-md-end">
+                        <small class="opacity-75">TICKET CODE</small>
+                        <h5 class="fw-bold mb-0">@Model.TicketCode</h5>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="ticket-body">
+
+                <div class="row g-4">
+
+                    <div class="col-md-7">
+
+                        <h4 class="fw-bold mb-4">
+                            @Model.EventName
+                        </h4>
+
+                        <div class="row g-4">
+
+                            <div class="col-6">
+                                <div class="info-label">Ticket Type</div>
+                                <div class="info-value">
+                                    @Model.TicketType
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="info-label">Ticket Status</div>
+
+                                @if (Model.TicketStatus == "VALID")
+                                {
+                                    <span class="status-badge status-valid">
+                                        VALID
+                                    </span>
+                                }
+                                else if (Model.TicketStatus == "USED")
+                                {
+                                    <span class="status-badge status-used">
+                                        USED
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-cancelled">
+                                        CANCELLED
+                                    </span>
+                                }
+                            </div>
+
+                            <div class="col-6">
+                                <div class="info-label">Event Date</div>
+                                <div class="info-value">
+                                    @Model.EventDate.ToString("dd MMMM yyyy")
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="info-label">Start Time</div>
+                                <div class="info-value">
+                                    @DateTime.Today.Add(Model.StartTime)
+                                    .ToString("hh:mm tt")
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="info-label">Venue</div>
+                                <div class="info-value">
+                                    @Model.VenueName
+                                </div>
+                                <small class="text-muted">
+                                    @Model.VenueLocation
+                                </small>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="info-label">Booking Reference</div>
+                                <div class="info-value">
+                                    @Model.BookingReference
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="info-label">Issued Date</div>
+                                <div class="info-value">
+                                    @Model.IssuedAt.ToString("dd MMM yyyy hh:mm tt")
+                                </div>
+                            </div>
+
+                            @if (Model.UsedAt.HasValue)
+                            {
+                                <div class="col-12">
+                                    <div class="info-label">Used Date</div>
+                                    <div class="info-value">
+                                        @Model.UsedAt.Value.ToString("dd MMM yyyy hh:mm tt")
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-5">
+
+                        <div class="qr-section">
+
+                            <h6 class="fw-bold mb-3">
+                                Your Entry QR Code
+                            </h6>
+
+                            <img class="qr-image"
+                                 src="data:image/png;base64,@Model.QRCodeImageBase64"
+                                 alt="E-ticket QR Code" />
+
+                            <p class="small text-muted mt-3 mb-1">
+                                Present this QR code at the event entrance.
+                            </p>
+
+                            <div class="small fw-bold text-break">
+                                @Model.TicketCode
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="text-center text-muted small">
+                    This is an electronically generated ticket from StarEvents.
+                    Each QR code is assigned to one individual ticket.
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

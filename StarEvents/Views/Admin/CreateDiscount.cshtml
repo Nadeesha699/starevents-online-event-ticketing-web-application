@@ -1,0 +1,322 @@
+﻿
+@model StarEvents.Models.AdminDiscountFormViewModel
+
+@{
+    Layout = null;
+    ViewBag.Title = "Create Discount";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Create Discount | StarEvents</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+    <style>
+        body {
+            background: #f4f7fc;
+            font-family: Arial, sans-serif;
+            color: #263247;
+        }
+
+        .topbar {
+            background: #fff;
+            padding: 16px 5%;
+            box-shadow: 0 2px 12px rgba(0,0,0,.05);
+        }
+
+        .brand {
+            color: #155eef;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .page-container {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 0 16px;
+        }
+
+        .form-card {
+            background: #fff;
+            border: 1px solid #e8edf5;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(24,50,90,.04);
+        }
+
+        .page-title {
+            color: #172b4d;
+            font-weight: 800;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .form-control, .form-select {
+            min-height: 44px;
+            border-color: #dce3ed;
+            border-radius: 8px;
+        }
+
+        textarea.form-control {
+            min-height: 95px;
+        }
+
+        .btn-primary {
+            background: #155eef;
+            border-color: #155eef;
+        }
+
+            .btn-primary:hover {
+                background: #104bc2;
+            }
+
+        .help-text {
+            font-size: 12px;
+            color: #78869b;
+        }
+
+        @@media(max-width: 576px) {
+            .form-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="brand">
+                <i class="bi bi-ticket-perforated-fill"></i>
+                StarEvents
+            </div>
+
+            <a href="@Url.Action("ManageDiscounts", "Admin")"
+               class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Back to Discounts
+            </a>
+        </div>
+    </header>
+
+    <main class="page-container">
+
+        <div class="mb-4">
+            <h3 class="page-title mb-1">Create Discount</h3>
+            <p class="text-muted mb-0">
+                Add a new promotional discount code
+            </p>
+        </div>
+
+        <div class="form-card">
+
+            @using (Html.BeginForm(
+                "CreateDiscount",
+                "Admin",
+                FormMethod.Post,
+                new { id = "discountForm" }))
+            {
+                @Html.AntiForgeryToken()
+
+                @Html.ValidationSummary(
+                         false,
+                         "",
+                         new { @class = "alert alert-danger" })
+
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.DiscountCode, "Discount Code",
+                             new { @class = "form-label" })
+
+                    @Html.TextBoxFor(m => m.DiscountCode,
+                             new
+                             {
+                                 @class = "form-control",
+                                 placeholder = "Example: STAR10",
+                                 maxlength = "50",
+                                 style = "text-transform:uppercase"
+                             })
+
+                    @Html.ValidationMessageFor(m => m.DiscountCode,
+                             "", new { @class = "text-danger small" })
+
+                    <div class="help-text mt-1">
+                        Customers will enter this code during checkout.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.Description, "Description",
+                             new { @class = "form-label" })
+
+                    @Html.TextAreaFor(m => m.Description,
+                             new
+                             {
+                                 @class = "form-control",
+                                 placeholder = "Describe this promotional offer...",
+                                 maxlength = "255"
+                             })
+
+                    @Html.ValidationMessageFor(m => m.Description,
+                             "", new { @class = "text-danger small" })
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        @Html.LabelFor(m => m.DiscountType, "Discount Type",
+                                 new { @class = "form-label" })
+
+                        @Html.DropDownListFor(
+                                 m => m.DiscountType,
+                                 Model.DiscountTypes,
+                                 "Select discount type",
+                                 new { @class = "form-select", id = "discountType" })
+
+                        @Html.ValidationMessageFor(m => m.DiscountType,
+                                 "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="col-md-6">
+                        @Html.LabelFor(m => m.DiscountValue, "Discount Value",
+                                 new { @class = "form-label" })
+
+                        @Html.TextBoxFor(m => m.DiscountValue,
+                                 new
+                                 {
+                                     @class = "form-control",
+                                     type = "number",
+                                     step = "0.01",
+                                     min = "0.01",
+                                     placeholder = "Enter discount value"
+                                 })
+
+                        @Html.ValidationMessageFor(m => m.DiscountValue,
+                                 "", new { @class = "text-danger small" })
+
+                        <div class="help-text mt-1" id="valueHelp">
+                            Select a discount type first.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        @Html.LabelFor(m => m.StartDate, "Start Date & Time",
+                                 new { @class = "form-label" })
+
+                        @Html.TextBoxFor(m => m.StartDate,
+                                 "{0:yyyy-MM-ddTHH:mm}",
+                                 new
+                                 {
+                                     @class = "form-control",
+                                     type = "datetime-local"
+                                 })
+
+                        @Html.ValidationMessageFor(m => m.StartDate,
+                                 "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="col-md-6">
+                        @Html.LabelFor(m => m.EndDate, "End Date & Time",
+                                 new { @class = "form-label" })
+
+                        @Html.TextBoxFor(m => m.EndDate,
+                                 "{0:yyyy-MM-ddTHH:mm}",
+                                 new
+                                 {
+                                     @class = "form-control",
+                                     type = "datetime-local"
+                                 })
+
+                        @Html.ValidationMessageFor(m => m.EndDate,
+                                 "", new { @class = "text-danger small" })
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        @Html.LabelFor(m => m.MaxUses, "Maximum Uses",
+                                 new { @class = "form-label" })
+
+                        @Html.TextBoxFor(m => m.MaxUses,
+                                 new
+                                 {
+                                     @class = "form-control",
+                                     type = "number",
+                                     min = "1",
+                                     placeholder = "Leave empty for unlimited"
+                                 })
+
+                        @Html.ValidationMessageFor(m => m.MaxUses,
+                                 "", new { @class = "text-danger small" })
+
+                        <div class="help-text mt-1">
+                            Leave blank if there is no usage limit.
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label d-block">Discount Status</label>
+
+                        <div class="form-check form-switch mt-2">
+                            @Html.CheckBoxFor(m => m.IsActive,
+                                     new { @class = "form-check-input", role = "switch" })
+
+                            <label class="form-check-label" for="IsActive">
+                                Activate this discount
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                    <a href="@Url.Action("ManageDiscounts", "Admin")"
+                       class="btn btn-light border px-4">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Create Discount
+                    </button>
+                </div>
+            }
+        </div>
+    </main>
+
+    <script>
+        const discountType = document.getElementById("discountType");
+        const valueHelp = document.getElementById("valueHelp");
+        const valueInput = document.getElementById("DiscountValue");
+
+        function updateDiscountHelp() {
+            if (discountType.value === "PERCENTAGE") {
+                valueInput.max = "100";
+                valueHelp.textContent = "Enter a percentage between 0.01 and 100.";
+            }
+            else if (discountType.value === "FIXED") {
+                valueInput.removeAttribute("max");
+                valueHelp.textContent = "Enter the fixed discount amount in LKR.";
+            }
+            else {
+                valueInput.removeAttribute("max");
+                valueHelp.textContent = "Select a discount type first.";
+            }
+        }
+
+        discountType.addEventListener("change", updateDiscountHelp);
+        updateDiscountHelp();
+    </script>
+
+</body>
+</html>

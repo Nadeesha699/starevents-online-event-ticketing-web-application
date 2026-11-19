@@ -1,0 +1,775 @@
+﻿
+@{
+    Layout = null;
+    ViewBag.Title = "Admin Dashboard";
+
+    string role = Session["Role"] == null ? "" : Session["Role"].ToString();
+
+    string currentController = ViewContext.RouteData.Values["controller"].ToString();
+    string currentAction = ViewContext.RouteData.Values["action"].ToString();
+
+    Func<string, string, string> activeClass = (controller, action) =>
+    {
+        return currentController == controller && currentAction == action ? "active" : "";
+    };
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>@ViewBag.Title - StarEvents</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --sidebar-width: 260px;
+            --background: #f5f8ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--background);
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        .page-title {
+            font-size: 25px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: var(--sidebar-width);
+            min-width: var(--sidebar-width);
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            flex-shrink: 0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border-right: 1px solid #e5e7eb;
+            z-index: 1050;
+        }
+
+        .sidebar-header {
+            height: 75px;
+            min-height: 75px;
+            padding: 0 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        .brand-logo {
+            text-decoration: none;
+            color: var(--primary);
+            font-size: 22px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            font-size: 27px;
+        }
+
+        .btn-close-sidebar {
+            border: 0;
+            background: transparent;
+            color: #64748b;
+            font-size: 21px;
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 22px 20px;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        .user-avatar {
+            width: 43px;
+            height: 43px;
+            min-width: 43px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #dbeafe;
+            color: var(--primary);
+            font-size: 21px;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 700;
+            max-width: 155px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-info small {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 15px 12px;
+            overflow-y: auto;
+        }
+
+        .sidebar-label {
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 15px 12px 8px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 5px;
+            border-radius: 9px;
+            color: #475569;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+            .sidebar-link i {
+                font-size: 18px;
+            }
+
+            .sidebar-link:hover {
+                background: #eff6ff;
+                color: var(--primary);
+            }
+
+            .sidebar-link.active {
+                background: var(--primary);
+                color: #fff;
+            }
+
+        .sidebar-bottom {
+            padding: 15px 12px;
+            border-top: 1px solid #eef0f4;
+        }
+
+        .logout-link:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* MOBILE NAVBAR */
+
+        .mobile-navbar {
+            position: relative;
+            z-index: 1030;
+        }
+
+        /* MAIN CONTENT */
+
+        main {
+            min-width: 0;
+        }
+
+        .stat-card,
+        .action-card {
+            border: 0;
+            border-radius: 14px;
+        }
+
+        .stat-card {
+            transition: transform .2s ease;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-3px);
+            }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .action-card {
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+            .action-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 22px rgba(15, 23, 42, .08) !important;
+            }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        /* RESPONSIVE SIDEBAR */
+
+        @@media (max-width: 767.98px) {
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: 260px;
+                min-width: 260px;
+                height: 100vh;
+                transform: translateX(-100%);
+                transition: transform .3s ease;
+            }
+
+                .sidebar.show {
+                    transform: translateX(0);
+                }
+
+            .sidebar-overlay {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, .45);
+                opacity: 0;
+                visibility: hidden;
+                transition: all .3s ease;
+                z-index: 1040;
+            }
+
+                .sidebar-overlay.show {
+                    opacity: 1;
+                    visibility: visible;
+                }
+
+            main {
+                width: 100%;
+                min-width: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- MOBILE NAVBAR -->
+    <nav class="navbar bg-white border-bottom shadow-sm px-3 d-md-none mobile-navbar">
+
+        <button type="button"
+                class="btn btn-outline-primary"
+                id="openSidebar"
+                aria-label="Open menu">
+            <i class="bi bi-list fs-4"></i>
+        </button>
+
+        <span class="fw-bold text-primary ms-3">StarEvents</span>
+
+        <span class="ms-auto small text-secondary">
+            @Session["FullName"]
+        </span>
+
+    </nav>
+
+    <!-- SIDEBAR OVERLAY -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <div class="d-flex flex-column flex-md-row">
+
+        <!-- EMBEDDED SIDEBAR -->
+        <aside id="sidebar" class="sidebar">
+
+            <div class="sidebar-header">
+
+                <a href="@Url.Action("Index", "Admin")" class="brand-logo">
+                    <span class="brand-icon">
+                        <i class="bi bi-ticket-perforated-fill"></i>
+                    </span>
+                    <span>StarEvents</span>
+                </a>
+
+                <button type="button"
+                        class="btn-close-sidebar d-md-none"
+                        id="closeSidebar"
+                        aria-label="Close sidebar">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+
+            </div>
+
+            <!-- LOGGED-IN USER -->
+            <div class="sidebar-user">
+
+                <div class="user-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+
+                <div class="user-info">
+                    <div class="user-name">
+                        @(Session["FullName"] ?? "User")
+                    </div>
+                    <small>@role</small>
+                </div>
+
+            </div>
+
+            <!-- SIDEBAR NAVIGATION -->
+            <nav class="sidebar-nav">
+
+                @if (role == "ADMIN")
+                {
+                    <div class="sidebar-label">MAIN MENU</div>
+
+                    <a href="@Url.Action("Index", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "Index")">
+                        <i class="bi bi-grid-1x2"></i>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <div class="sidebar-label">MANAGEMENT</div>
+
+                    <a href="@Url.Action("ManageUsers", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManageUsers")">
+                        <i class="bi bi-people"></i>
+                        <span>Manage Users</span>
+                    </a>
+
+                    <a href="@Url.Action("ManageEvents", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManageEvents")">
+                        <i class="bi bi-calendar-event"></i>
+                        <span>Manage Events</span>
+                    </a>
+
+                    <a href="@Url.Action("ManageVenues", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "ManageVenues")">
+                        <i class="bi bi-building"></i>
+                        <span>Manage Venues</span>
+                    </a>
+
+                    <a href="@Url.Action("ManageBookings", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "Bookings")">
+                        <i class="bi bi-ticket-perforated"></i>
+                        <span>Bookings</span>
+                    </a>
+
+                    <a href="@Url.Action("ManagePayments", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "Payments")">
+                        <i class="bi bi-credit-card"></i>
+                        <span>Payments</span>
+                    </a>
+
+                    <a href="@Url.Action("ManageDiscounts", "Admin")"
+                       class="sidebar-link @activeClass( "Admin", "ManageDiscounts")">
+                        <i class="bi bi-percent"></i>
+                        <span>Manage Discounts</span>
+                    </a>
+
+                    <a href="@Url.Action("ManageLoyaltyPoints", "Admin")"
+                       class="sidebar-link @activeClass( "Admin", "ManageLoyaltyPoints")">
+                        <i class="bi bi-award"></i>
+                        <span>Loyalty Points</span>
+                    </a>
+                  
+
+                    <a href="@Url.Action("LoyaltyTransactions", "Admin")"
+                       class="sidebar-link @activeClass( "Admin", "LoyaltyTransactions")">
+                        <i class="bi bi-clock-history"></i>
+                        <span>Loyalty Transactions</span>
+                    </a>
+               
+
+                    <a href="@Url.Action("LoyaltySettings", "Admin")"
+                       class="sidebar-link @activeClass( "Admin", "LoyaltySettings")">
+                        <i class="bi bi-gear"></i>
+                        <span>Loyalty Settings</span>
+                    </a>
+                
+
+                    <div class="sidebar-label">REPORTS</div>
+
+                    <a href="@Url.Action("Reports", "Admin")"
+                       class="sidebar-link @activeClass("Admin", "Reports")">
+                        <i class="bi bi-bar-chart"></i>
+                        <span>Reports</span>
+                    </a>
+
+                    <div class="sidebar-label">PROFILE</div>
+
+                    <a href="@Url.Action("AdminProfile", "Admin")"
+                       class="sidebar-link @activeClass("AdminProfile", "Admin")">
+                        <i class="bi bi-person-circle"></i>
+                        <span>My Profile</span>
+                    </a>
+                }
+
+            </nav>
+
+            <!-- LOGOUT -->
+            <div class="sidebar-bottom">
+
+                <a href="@Url.Action("Logout", "Account")"
+                   class="sidebar-link logout-link">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Logout</span>
+                </a>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-grow-1 p-3 p-lg-4">
+
+            <!-- PAGE HEADER -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+
+                <div>
+                    <h3 class="page-title">Admin Dashboard</h3>
+                    <p class="page-subtitle">
+                        Welcome back, @Session["FullName"]!
+                    </p>
+                </div>
+
+                <span class="badge bg-primary-subtle text-primary p-2">
+                    <i class="bi bi-shield-check me-1"></i>
+                    Administrator
+                </span>
+
+            </div>
+
+            <!-- SYSTEM OVERVIEW -->
+            <h5 class="fw-bold mb-3">System Overview</h5>
+
+            <div class="row g-3 mb-4">
+
+                <!-- TOTAL USERS -->
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card shadow-sm p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="text-secondary mb-1">Total Users</p>
+                                <h3 class="fw-bold mb-0">@ViewBag.TotalUsers</h3>
+                            </div>
+                            <div class="stat-icon bg-primary-subtle text-primary">
+                                <i class="bi bi-people"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CUSTOMERS -->
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card shadow-sm p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="text-secondary mb-1">Customers</p>
+                                <h3 class="fw-bold mb-0">@ViewBag.TotalCustomers</h3>
+                            </div>
+                            <div class="stat-icon bg-success-subtle text-success">
+                                <i class="bi bi-person"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ORGANIZERS -->
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card shadow-sm p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="text-secondary mb-1">Organizers</p>
+                                <h3 class="fw-bold mb-0">@ViewBag.TotalOrganizers</h3>
+                            </div>
+                            <div class="stat-icon bg-info-subtle text-info">
+                                <i class="bi bi-person-badge"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EVENTS -->
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card shadow-sm p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="text-secondary mb-1">Events</p>
+                                <h3 class="fw-bold mb-0">@ViewBag.TotalEvents</h3>
+                            </div>
+                            <div class="stat-icon bg-warning-subtle text-warning">
+                                <i class="bi bi-calendar-event"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VENUES -->
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card shadow-sm p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="text-secondary mb-1">Venues</p>
+                                <h3 class="fw-bold mb-0">@ViewBag.TotalVenues</h3>
+                            </div>
+                            <div class="stat-icon bg-danger-subtle text-danger">
+                                <i class="bi bi-building"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BOOKINGS -->
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card shadow-sm p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="text-secondary mb-1">Bookings</p>
+                                <h3 class="fw-bold mb-0">@ViewBag.TotalBookings</h3>
+                            </div>
+                            <div class="stat-icon bg-primary-subtle text-primary">
+                                <i class="bi bi-ticket-perforated"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAYMENTS -->
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card shadow-sm p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="text-secondary mb-1">Successful Payments</p>
+                                <h3 class="fw-bold mb-0">@ViewBag.TotalPayments</h3>
+                            </div>
+                            <div class="stat-icon bg-success-subtle text-success">
+                                <i class="bi bi-credit-card"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- REVENUE -->
+                <div class="col-sm-6 col-xl-3">
+                    <div class="card stat-card shadow-sm p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <p class="text-secondary mb-1">Total Revenue</p>
+                                <h4 class="fw-bold mb-0">
+                                    LKR @String.Format("{0:N2}", ViewBag.TotalRevenue)
+                                </h4>
+                            </div>
+                            <div class="stat-icon bg-info-subtle text-info">
+                                <i class="bi bi-cash-stack"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- QUICK ACTIONS -->
+            <h5 class="fw-bold mb-3">Quick Actions</h5>
+
+            <div class="row g-3">
+
+                <!-- MANAGE USERS -->
+                <div class="col-sm-6 col-lg-4">
+                    <a href="@Url.Action("ManageUsers", "Admin")"
+                       class="text-decoration-none text-dark">
+                        <div class="card action-card shadow-sm p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="stat-icon bg-primary-subtle text-primary">
+                                    <i class="bi bi-people"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Manage Users</h6>
+                                    <small class="text-secondary">
+                                        View customer and organizer accounts
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- MANAGE EVENTS -->
+                <div class="col-sm-6 col-lg-4">
+                    <a href="@Url.Action("ManageEvents", "Admin")"
+                       class="text-decoration-none text-dark">
+                        <div class="card action-card shadow-sm p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="stat-icon bg-success-subtle text-success">
+                                    <i class="bi bi-calendar-event"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Manage Events</h6>
+                                    <small class="text-secondary">
+                                        Monitor platform events
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- MANAGE VENUES -->
+                <div class="col-sm-6 col-lg-4">
+                    <a href="@Url.Action("ManageVenues", "Admin")"
+                       class="text-decoration-none text-dark">
+                        <div class="card action-card shadow-sm p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="stat-icon bg-warning-subtle text-warning">
+                                    <i class="bi bi-building"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Manage Venues</h6>
+                                    <small class="text-secondary">
+                                        View and manage venues
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- BOOKINGS -->
+                <div class="col-sm-6 col-lg-4">
+                    <a href="@Url.Action("Bookings", "Admin")"
+                       class="text-decoration-none text-dark">
+                        <div class="card action-card shadow-sm p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="stat-icon bg-info-subtle text-info">
+                                    <i class="bi bi-ticket-perforated"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">View Bookings</h6>
+                                    <small class="text-secondary">
+                                        Monitor customer bookings
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- PAYMENTS -->
+                <div class="col-sm-6 col-lg-4">
+                    <a href="@Url.Action("Payments", "Admin")"
+                       class="text-decoration-none text-dark">
+                        <div class="card action-card shadow-sm p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="stat-icon bg-danger-subtle text-danger">
+                                    <i class="bi bi-credit-card"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">View Payments</h6>
+                                    <small class="text-secondary">
+                                        Check payment transactions
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- REPORTS -->
+                <div class="col-sm-6 col-lg-4">
+                    <a href="@Url.Action("Reports", "Admin")"
+                       class="text-decoration-none text-dark">
+                        <div class="card action-card shadow-sm p-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="stat-icon bg-primary-subtle text-primary">
+                                    <i class="bi bi-bar-chart"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">View Reports</h6>
+                                    <small class="text-secondary">
+                                        Review system performance
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const sidebar = document.getElementById("sidebar");
+            const openButton = document.getElementById("openSidebar");
+            const closeButton = document.getElementById("closeSidebar");
+            const overlay = document.getElementById("sidebarOverlay");
+
+            if (!sidebar || !overlay) return;
+
+            function openSidebar() {
+                sidebar.classList.add("show");
+                overlay.classList.add("show");
+            }
+
+            function closeSidebar() {
+                sidebar.classList.remove("show");
+                overlay.classList.remove("show");
+            }
+
+            if (openButton) {
+                openButton.addEventListener("click", openSidebar);
+            }
+
+            if (closeButton) {
+                closeButton.addEventListener("click", closeSidebar);
+            }
+
+            overlay.addEventListener("click", closeSidebar);
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    closeSidebar();
+                }
+            });
+
+        });
+    </script>
+
+</body>
+</html>

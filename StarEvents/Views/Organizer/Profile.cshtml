@@ -1,0 +1,872 @@
+﻿
+@model StarEvents.Models.OrganizerProfileViewModel
+
+@{
+    Layout = null;
+    ViewBag.Title = "Organizer Profile";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Organizer Profile | StarEvents</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7fc;
+            font-family: Arial, sans-serif;
+            color: #172b4d;
+        }
+
+        /* TOP NAVIGATION */
+
+        .topbar {
+            height: 75px;
+            background: #ffffff;
+            border-bottom: 1px solid #e8edf5;
+            padding: 0 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            color: #102b55;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 10px;
+            background: #2563eb;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .brand span {
+            color: #2563eb;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 16px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 9px;
+            color: #2563eb;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+            .back-btn:hover {
+                background: #2563eb;
+                color: white;
+            }
+
+        /* MAIN CONTAINER */
+
+        .page-container {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 22px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 27px;
+            gap: 15px;
+        }
+
+        .page-title {
+            font-size: 27px;
+            font-weight: 800;
+            color: #102b55;
+            margin-bottom: 7px;
+        }
+
+        .page-subtitle {
+            font-size: 14px;
+            color: #718096;
+            margin: 0;
+        }
+
+        .organizer-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 13px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        /* PROFILE CARD */
+
+        .profile-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 15px;
+            padding: 25px;
+            height: 100%;
+            box-shadow: 0 4px 15px rgba(20,45,85,.035);
+        }
+
+        .profile-banner {
+            height: 105px;
+            background: linear-gradient(120deg, #1d4ed8, #60a5fa);
+            border-radius: 11px;
+            margin: -25px -25px 0;
+        }
+
+        .profile-avatar-wrapper {
+            margin-top: -48px;
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .profile-avatar {
+            width: 90px;
+            height: 90px;
+            border: 5px solid white;
+            border-radius: 50%;
+            background: #eaf2ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 37px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.08);
+        }
+
+        .profile-name {
+            color: #102b55;
+            font-size: 21px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .profile-email {
+            color: #718096;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1px solid #dbeafe;
+            padding: 7px 12px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .profile-info {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #edf0f5;
+        }
+
+        .info-item {
+            display: flex;
+            gap: 13px;
+            align-items: center;
+            padding: 13px 0;
+            border-bottom: 1px solid #f1f3f7;
+        }
+
+        .info-icon {
+            width: 39px;
+            height: 39px;
+            flex-shrink: 0;
+            background: #eff6ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            font-size: 17px;
+        }
+
+        .info-label {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+        .info-value {
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        /* FORM CARDS */
+
+        .section-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(20,45,85,.035);
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            margin-bottom: 24px;
+        }
+
+        .section-icon {
+            width: 43px;
+            height: 43px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 11px;
+            background: #eff6ff;
+            color: #2563eb;
+            font-size: 20px;
+        }
+
+        .section-title {
+            color: #102b55;
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .section-description {
+            color: #94a3b8;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .form-label {
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            min-height: 45px;
+            border: 1px solid #dce4ef;
+            border-radius: 8px;
+            font-size: 13px;
+            padding: 10px 13px;
+        }
+
+            .form-control:focus {
+                border-color: #2563eb;
+                box-shadow: 0 0 0 .2rem rgba(37,99,235,.1);
+            }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+            .password-wrapper input {
+                padding-right: 45px;
+            }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            color: #718096;
+            cursor: pointer;
+            font-size: 17px;
+        }
+
+            .password-toggle:hover {
+                color: #2563eb;
+            }
+
+        .password-hint {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 6px;
+        }
+
+        .btn-save {
+            min-height: 43px;
+            padding: 10px 19px;
+            background: #2563eb;
+            border: 0;
+            color: white;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+            .btn-save:hover {
+                background: #1d4ed8;
+                color: white;
+            }
+
+        .security-note {
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 9px;
+            padding: 13px;
+            color: #1e40af;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+            .security-note i {
+                font-size: 17px;
+                margin-right: 7px;
+            }
+
+        .alert {
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .validation-message {
+            color: #dc2626;
+            font-size: 11px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 11px;
+            padding: 25px 0;
+        }
+
+        /* RESPONSIVE */
+
+        @@media (max-width: 767.98px) {
+            .topbar {
+                height: 65px;
+                padding: 0 15px;
+            }
+
+            .brand {
+                font-size: 19px;
+            }
+
+            .back-btn {
+                padding: 9px 11px;
+                font-size: 11px;
+            }
+
+            .page-container {
+                margin: 25px auto;
+                padding: 0 14px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-title {
+                font-size: 23px;
+            }
+
+            .profile-card,
+            .section-card {
+                padding: 19px;
+            }
+
+            .profile-banner {
+                margin: -19px -19px 0;
+            }
+
+            .profile-avatar-wrapper {
+                padding-left: 12px;
+            }
+        }
+
+        @@media (max-width: 380px) {
+            .brand {
+                font-size: 17px;
+            }
+
+            .back-btn {
+                font-size: 10px;
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP NAVIGATION -->
+
+    <nav class="topbar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="bi bi-ticket-perforated-fill"></i>
+            </div>
+
+            <div>
+                Star<span>Events</span>
+            </div>
+        </div>
+
+        <a href="@Url.Action("Index", "Organizer")" class="back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Back to Dashboard
+        </a>
+
+    </nav>
+
+    <main class="page-container">
+
+        <!-- PAGE HEADER -->
+
+        <div class="page-header">
+
+            <div>
+                <h2 class="page-title">Organizer Profile</h2>
+
+                <p class="page-subtitle">
+                    Manage your organizer account information and security settings.
+                </p>
+            </div>
+
+            <span class="organizer-label">
+                <i class="bi bi-person-badge-fill"></i>
+                ORGANIZER ACCOUNT
+            </span>
+
+        </div>
+
+        <!-- ALERTS -->
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                <i class="bi bi-exclamation-circle-fill me-2"></i>
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="row g-4">
+
+            <!-- LEFT: PROFILE INFORMATION -->
+
+            <div class="col-lg-4">
+
+                <div class="profile-card">
+
+                    <div class="profile-banner"></div>
+
+                    <div class="profile-avatar-wrapper">
+                        <div class="profile-avatar">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                    </div>
+
+                    <div class="profile-name">
+                        @Model.FullName
+                    </div>
+
+                    <div class="profile-email mt-1">
+                        @Model.Email
+                    </div>
+
+                    <div class="mt-3">
+                        <span class="role-badge">
+                            <i class="bi bi-person-badge-fill"></i>
+                            @Model.Role
+                        </span>
+                    </div>
+
+                    <div class="profile-info">
+
+                        <div class="info-item">
+
+                            <div class="info-icon">
+                                <i class="bi bi-person-badge"></i>
+                            </div>
+
+                            <div>
+                                <div class="info-label">ACCOUNT ID</div>
+                                <div class="info-value">#@Model.UserID</div>
+                            </div>
+
+                        </div>
+
+                        <div class="info-item">
+
+                            <div class="info-icon">
+                                <i class="bi bi-person"></i>
+                            </div>
+
+                            <div>
+                                <div class="info-label">FULL NAME</div>
+                                <div class="info-value">@Model.FullName</div>
+                            </div>
+
+                        </div>
+
+                        <div class="info-item">
+
+                            <div class="info-icon">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+
+                            <div>
+                                <div class="info-label">EMAIL ADDRESS</div>
+                                <div class="info-value">@Model.Email</div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="security-note mt-4">
+                        <i class="bi bi-shield-lock-fill"></i>
+                        Your organizer account allows you to manage your events, tickets and bookings. Keep your login credentials secure.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- RIGHT: SETTINGS -->
+
+            <div class="col-lg-8">
+
+                <!-- EDIT PROFILE -->
+
+                <div class="section-card mb-4">
+
+                    <div class="section-heading">
+
+                        <div class="section-icon">
+                            <i class="bi bi-person-gear"></i>
+                        </div>
+
+                        <div>
+                            <h5 class="section-title">Edit Profile Information</h5>
+
+                            <p class="section-description">
+                                Update your organizer name and email address.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    @using (Html.BeginForm(
+                        "UpdateOrganizerProfile",
+                        "Organizer",
+                        FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        @Html.HiddenFor(m => m.UserID)
+
+                        <div class="mb-3">
+
+                            @Html.LabelFor(m => m.FullName,
+                                          new { @class = "form-label" })
+
+                            @Html.TextBoxFor(m => m.FullName,
+                                          new
+                                          {
+                                              @class = "form-control",
+                                              placeholder = "Enter your full name",
+                                              required = "required",
+                                              maxlength = "150"
+                                          })
+
+                            @Html.ValidationMessageFor(m => m.FullName,
+                                          "", new { @class = "validation-message" })
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            @Html.LabelFor(m => m.Email,
+                                          new { @class = "form-label" })
+
+                            @Html.TextBoxFor(m => m.Email,
+                                          new
+                                          {
+                                              @class = "form-control",
+                                              type = "email",
+                                              placeholder = "Enter your email address",
+                                              required = "required",
+                                              maxlength = "150"
+                                          })
+
+                            @Html.ValidationMessageFor(m => m.Email,
+                                          "", new { @class = "validation-message" })
+
+                        </div>
+
+                        <button type="submit" class="btn-save">
+                            <i class="bi bi-check2-circle me-2"></i>
+                            Save Profile Changes
+                        </button>
+                    }
+
+                </div>
+
+                <!-- CHANGE PASSWORD -->
+
+                <div class="section-card">
+
+                    <div class="section-heading">
+
+                        <div class="section-icon">
+                            <i class="bi bi-shield-lock"></i>
+                        </div>
+
+                        <div>
+                            <h5 class="section-title">Change Password</h5>
+
+                            <p class="section-description">
+                                Update your password to protect your organizer account.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    @using (Html.BeginForm(
+                        "ChangeOrganizerPassword",
+                        "Organizer",
+                        FormMethod.Post,
+                        new { id = "changePasswordForm" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <!-- CURRENT PASSWORD -->
+
+                        <div class="mb-3">
+
+                            <label class="form-label">Current Password</label>
+
+                            <div class="password-wrapper">
+
+                                <input type="password"
+                                       name="CurrentPassword"
+                                       class="form-control"
+                                       placeholder="Enter current password"
+                                       required
+                                       autocomplete="current-password" />
+
+                                <button type="button"
+                                        class="password-toggle"
+                                        onclick="togglePassword(this)">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <!-- NEW PASSWORD -->
+
+                        <div class="mb-3">
+
+                            <label class="form-label">New Password</label>
+
+                            <div class="password-wrapper">
+
+                                <input type="password"
+                                       name="NewPassword"
+                                       id="newPassword"
+                                       class="form-control"
+                                       placeholder="Enter new password"
+                                       minlength="8"
+                                       maxlength="100"
+                                       required
+                                       autocomplete="new-password" />
+
+                                <button type="button"
+                                        class="password-toggle"
+                                        onclick="togglePassword(this)">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+
+                            </div>
+
+                            <div class="password-hint">
+                                Minimum 8 characters.
+                            </div>
+
+                        </div>
+
+                        <!-- CONFIRM PASSWORD -->
+
+                        <div class="mb-4">
+
+                            <label class="form-label">Confirm New Password</label>
+
+                            <div class="password-wrapper">
+
+                                <input type="password"
+                                       name="ConfirmPassword"
+                                       id="confirmPassword"
+                                       class="form-control"
+                                       placeholder="Re-enter your new password"
+                                       minlength="8"
+                                       maxlength="100"
+                                       required
+                                       autocomplete="new-password" />
+
+                                <button type="button"
+                                        class="password-toggle"
+                                        onclick="togglePassword(this)">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+
+                            </div>
+
+                            <div id="passwordMessage" class="validation-message mt-2"></div>
+
+                        </div>
+
+                        <div class="security-note mb-4">
+                            <i class="bi bi-info-circle-fill"></i>
+                            Use a strong password that you do not use for other accounts.
+                        </div>
+
+                        <button type="submit" class="btn-save">
+                            <i class="bi bi-lock-fill me-2"></i>
+                            Update Password
+                        </button>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+
+        <div class="footer">
+            © @DateTime.Now.Year StarEvents. All rights reserved.
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+        // Show / Hide Password
+
+        function togglePassword(button) {
+
+            var input = button.parentElement.querySelector("input");
+            var icon = button.querySelector("i");
+
+            if (input.type === "password") {
+
+                input.type = "text";
+
+                icon.classList.remove("bi-eye");
+                icon.classList.add("bi-eye-slash");
+
+            } else {
+
+                input.type = "password";
+
+                icon.classList.remove("bi-eye-slash");
+                icon.classList.add("bi-eye");
+
+            }
+        }
+
+        // Confirm New Password
+
+        document.getElementById("changePasswordForm")
+            .addEventListener("submit", function (event) {
+
+                var newPassword =
+                    document.getElementById("newPassword").value;
+
+                var confirmPassword =
+                    document.getElementById("confirmPassword").value;
+
+                var message =
+                    document.getElementById("passwordMessage");
+
+                message.textContent = "";
+
+                if (newPassword.length < 8) {
+
+                    event.preventDefault();
+
+                    message.textContent =
+                        "Password must contain at least 8 characters.";
+
+                    return;
+                }
+
+                if (newPassword !== confirmPassword) {
+
+                    event.preventDefault();
+
+                    message.textContent =
+                        "The new passwords do not match.";
+
+                }
+
+            });
+
+    </script>
+
+</body>
+</html>

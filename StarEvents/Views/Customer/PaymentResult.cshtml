@@ -1,0 +1,246 @@
+﻿
+@model StarEvents.Models.CustomerCheckoutViewModel
+
+@{
+    Layout = null;
+    ViewBag.Title = "Payment Result";
+
+    var payment = ViewBag.PaymentResult
+        as StarEvents.Models.CustomerPaymentResultViewModel;
+
+    bool success = Model.BookingStatus == "CONFIRMED";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Payment Result | StarEvents</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+    <style>
+        body {
+            background: #f5f7fb;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: white;
+            border-right: 1px solid #e8edf5;
+            padding: 25px 18px;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: 800;
+            color: #2563eb;
+            margin-bottom: 35px;
+        }
+
+        .sidebar .nav-link {
+            color: #64748b;
+            padding: 12px 15px;
+            margin-bottom: 6px;
+            border-radius: 9px;
+            font-weight: 600;
+        }
+
+            .sidebar .nav-link:hover,
+            .sidebar .nav-link.active {
+                background: #eff6ff;
+                color: #2563eb;
+            }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 35px;
+        }
+
+        .result-card {
+            max-width: 650px;
+            margin: 45px auto;
+            padding: 45px 35px;
+            background: white;
+            border-radius: 18px;
+            border: 1px solid #e8edf5;
+            text-align: center;
+        }
+
+        .result-icon {
+            font-size: 65px;
+            margin-bottom: 15px;
+        }
+
+        .reference {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 25px 0;
+        }
+
+        .mobile-header {
+            display: none;
+        }
+
+        @@media(max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .mobile-header {
+                display: flex;
+                background: white;
+                padding: 15px 20px;
+                justify-content: space-between;
+            }
+
+            .result-card {
+                padding: 30px 20px;
+                margin: 20px auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <i class="bi bi-ticket-perforated-fill"></i> StarEvents
+        </div>
+
+        <div class="small text-uppercase text-muted fw-bold mb-3">Customer Account</div>
+
+        <nav class="nav flex-column">
+            <a class="nav-link" href="@Url.Action("Index", "Customer")">
+                <i class="bi bi-grid me-2"></i> Dashboard
+            </a>
+            <a class="nav-link" href="@Url.Action("BrowseEvents", "Customer")">
+                <i class="bi bi-calendar-event me-2"></i> Browse Events
+            </a>
+            <a class="nav-link active" href="@Url.Action("MyBookings", "Customer")">
+                <i class="bi bi-bookmark-check me-2"></i> My Bookings
+            </a>
+            <a class="nav-link" href="@Url.Action("MyETickets", "Customer")">
+                <i class="bi bi-qr-code me-2"></i> My E-Tickets
+            </a>
+            <a class="nav-link" href="@Url.Action("PaymentHistory", "Customer")">
+                <i class="bi bi-credit-card me-2"></i> Payment History
+            </a>
+            <a class="nav-link" href="@Url.Action("Profile", "Customer")">
+                <i class="bi bi-person me-2"></i> My Profile
+            </a>
+            <a class="nav-link text-danger mt-3" href="@Url.Action("Logout", "Account")">
+                <i class="bi bi-box-arrow-right me-2"></i> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <header class="mobile-header">
+        <strong class="text-primary">StarEvents</strong>
+        <a href="@Url.Action("Index", "Customer")" class="btn btn-outline-primary btn-sm">
+            Dashboard
+        </a>
+    </header>
+
+    <main class="main-content">
+
+        <div class="result-card">
+
+            @if (success)
+            {
+                <div class="result-icon text-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+
+                <h2 class="fw-bold text-success">Payment Successful!</h2>
+
+                <p class="text-muted mt-3">
+                    Your test payment was successful and your booking has been confirmed.
+                </p>
+            }
+            else
+            {
+                <div class="result-icon text-danger">
+                    <i class="bi bi-x-circle-fill"></i>
+                </div>
+
+                <h2 class="fw-bold text-danger">Payment Failed</h2>
+
+                <p class="text-muted mt-3">
+                    Your test payment was unsuccessful. Your booking has not been confirmed.
+                    You can return to checkout and try again.
+                </p>
+            }
+
+            <div class="reference text-start">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Booking Reference</span>
+                    <strong>@Model.BookingReference</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Event</span>
+                    <strong>@Model.EventName</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Booking Status</span>
+                    <strong>@Model.BookingStatus</strong>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Amount</span>
+                    <strong>LKR @Model.FinalAmount.ToString("N2")</strong>
+                </div>
+            </div>
+
+            @if (success)
+            {
+                <a href="@Url.Action("MyBookings", "Customer")"
+                   class="btn btn-primary btn-lg px-4">
+                    View My Bookings
+                </a>
+
+                <a href="@Url.Action("BrowseEvents", "Customer")"
+                   class="btn btn-outline-secondary btn-lg px-4 mt-2">
+                    Browse More Events
+                </a>
+            }
+            else
+            {
+                <a href="@Url.Action("Checkout", "Customer", new { bookingID = Model.BookingID })"
+                   class="btn btn-primary btn-lg px-4">
+                    Try Payment Again
+                </a>
+
+                <a href="@Url.Action("BrowseEvents", "Customer")"
+                   class="btn btn-outline-secondary btn-lg px-4 mt-2">
+                    Browse Events
+                </a>
+            }
+
+            <p class="small text-muted mt-4 mb-0">
+                StarEvents Development Test Payment
+            </p>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

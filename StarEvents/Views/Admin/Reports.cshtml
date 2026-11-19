@@ -1,0 +1,1274 @@
+﻿
+@model StarEvents.Models.AdminReportViewModel
+
+@{
+    Layout = null;
+    ViewBag.Title = "Reports";
+
+    string role = Convert.ToString(Session["Role"] ?? "ADMIN").ToUpperInvariant();
+
+    string currentController = ViewContext.RouteData.Values["controller"] as string ?? "";
+    string currentAction = ViewContext.RouteData.Values["action"] as string ?? "";
+
+    Func<string, string, string> activeClass = (controller, action) =>
+        currentController.Equals(controller, StringComparison.OrdinalIgnoreCase) &&
+        currentAction.Equals(action, StringComparison.OrdinalIgnoreCase)
+            ? "active"
+            : "";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Reports | StarEvents</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet" />
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --sidebar-width: 260px;
+            --background: #f4f7fc;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            font-family: Arial, sans-serif;
+            color: #172b4d;
+        }
+
+        .page-title {
+            font-size: 25px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .page-subtitle {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: #fff;
+            border-right: 1px solid #e5e7eb;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 0;
+            z-index: 1050;
+            transition: transform .3s ease;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            height: 75px;
+            min-height: 75px;
+            padding: 0 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        .brand-logo {
+            text-decoration: none;
+            color: var(--primary);
+            font-size: 22px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            font-size: 27px;
+        }
+
+        .btn-close-sidebar {
+            border: 0;
+            background: transparent;
+            color: #64748b;
+            font-size: 21px;
+        }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 22px 20px;
+            border-bottom: 1px solid #eef0f4;
+        }
+
+        .user-avatar {
+            width: 43px;
+            height: 43px;
+            min-width: 43px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #dbeafe;
+            color: var(--primary);
+            font-size: 21px;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 700;
+            max-width: 155px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-info small {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 15px 12px;
+            overflow-y: auto;
+        }
+
+        .sidebar-label {
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 15px 12px 8px;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            margin-bottom: 5px;
+            border-radius: 9px;
+            color: #475569;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+            .sidebar-link i {
+                font-size: 18px;
+            }
+
+            .sidebar-link:hover {
+                background: #eff6ff;
+                color: var(--primary);
+            }
+
+            .sidebar-link.active {
+                background: var(--primary);
+                color: #fff;
+            }
+
+        .sidebar-bottom {
+            padding: 15px 12px;
+            border-top: 1px solid #eef0f4;
+        }
+
+        .logout-link:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            min-height: 100vh;
+            min-width: 0;
+        }
+
+        .menu-btn {
+            display: none;
+            border: none;
+            background: #102b55;
+            color: white;
+            padding: 9px 13px;
+            border-radius: 7px;
+        }
+
+        .overlay {
+            display: none;
+        }
+
+
+        /* CARDS */
+
+        .stat-card {
+            background: white;
+            border-radius: 13px;
+            padding: 20px;
+            border: 1px solid #e8edf5;
+            height: 100%;
+            transition: .2s;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 5px 18px rgba(16, 43, 85, .07);
+            }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            background: #eaf2ff;
+            color: #2563eb;
+        }
+
+        .stat-number {
+            font-size: 25px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 13px;
+            padding: 22px;
+            border: 1px solid #e8edf5;
+            margin-bottom: 22px;
+        }
+
+        /* TABLE */
+
+        .table th {
+            color: #718096;
+            font-size: 12px;
+            text-transform: uppercase;
+            background: #f8faff;
+            white-space: nowrap;
+            padding: 14px 12px;
+        }
+
+        .table td {
+            vertical-align: middle;
+            font-size: 13px;
+            padding: 14px 12px;
+        }
+
+        .table tbody tr:hover {
+            background: #f8faff;
+        }
+
+        /* FILTER */
+
+        .filter-control {
+            min-height: 42px;
+            border-color: #e1e8f0;
+        }
+
+            .filter-control:focus {
+                border-color: #2563eb;
+                box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .1);
+            }
+
+        /* PAYMENT SUMMARY */
+
+        .payment-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 0;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+            .payment-row:last-child {
+                border-bottom: 0;
+            }
+
+        .payment-label {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .payment-value {
+            font-weight: bold;
+        }
+
+        .report-section-title {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        /* PDF DROPDOWN */
+
+        .dropdown-menu {
+            border: 1px solid #e8edf5;
+            border-radius: 10px;
+            padding: 8px;
+            min-width: 235px;
+        }
+
+        .dropdown-item {
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+            .dropdown-item:hover {
+                background: #edf4ff;
+                color: #2563eb;
+            }
+
+        /* RESPONSIVE */
+
+        @@media (max-width: 767.98px) {
+
+            .sidebar {
+                transform: translateX(-100%);
+                width: 260px;
+            }
+
+                .sidebar.show {
+                    transform: translateX(0);
+                }
+
+            .main-content {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .menu-btn {
+                display: inline-block;
+            }
+
+            .overlay {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, .45);
+                opacity: 0;
+                visibility: hidden;
+                transition: all .3s ease;
+                z-index: 1040;
+            }
+
+                .overlay.show {
+                    opacity: 1;
+                    visibility: visible;
+                }
+
+            .page-title {
+                font-size: 23px;
+            }
+        }
+
+        @@media (max-width: 420px) {
+
+            .main-content {
+                padding: 13px;
+            }
+
+            .content-card {
+                padding: 15px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-number {
+                font-size: 22px;
+            }
+        }
+
+        /* PRINT */
+
+        @@media print {
+
+            body {
+                background: white;
+            }
+
+            .sidebar,
+            .menu-btn,
+            .overlay,
+            .no-print {
+                display: none !important;
+            }
+
+            .main-content {
+                margin: 0;
+                padding: 0;
+            }
+
+            .content-card,
+            .stat-card {
+                break-inside: avoid;
+                box-shadow: none;
+            }
+
+            .table {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+    <!-- SIDEBAR -->
+
+    <aside id="sidebar" class="sidebar">
+
+        <div class="sidebar-header">
+
+            <a href="@Url.Action("Index", "Admin")" class="brand-logo">
+                <span class="brand-icon">
+                    <i class="bi bi-ticket-perforated-fill"></i>
+                </span>
+                <span>StarEvents</span>
+            </a>
+
+            <button type="button"
+                    class="btn-close-sidebar d-md-none"
+                    id="closeSidebarButton"
+                    onclick="closeSidebar()"
+                    aria-label="Close sidebar">
+                <i class="bi bi-x-lg"></i>
+            </button>
+
+        </div>
+
+        <!-- LOGGED-IN USER -->
+
+        <div class="sidebar-user">
+
+            <div class="user-avatar">
+                <i class="bi bi-person-fill"></i>
+            </div>
+
+            <div class="user-info">
+                <div class="user-name">
+                    @(Session["FullName"] ?? "User")
+                </div>
+                <small>@role</small>
+            </div>
+
+        </div>
+
+        <!-- SIDEBAR NAVIGATION -->
+
+        <nav class="sidebar-nav">
+
+            @if (role == "ADMIN")
+            {
+                <div class="sidebar-label">MAIN MENU</div>
+
+                <a href="@Url.Action("Index", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "Index")">
+                    <i class="bi bi-grid-1x2"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <div class="sidebar-label">MANAGEMENT</div>
+
+                <a href="@Url.Action("ManageUsers", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "ManageUsers")">
+                    <i class="bi bi-people"></i>
+                    <span>Manage Users</span>
+                </a>
+
+                <a href="@Url.Action("ManageEvents", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "ManageEvents")">
+                    <i class="bi bi-calendar-event"></i>
+                    <span>Manage Events</span>
+                </a>
+
+                <a href="@Url.Action("ManageVenues", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "ManageVenues")">
+                    <i class="bi bi-building"></i>
+                    <span>Manage Venues</span>
+                </a>
+
+                <a href="@Url.Action("ManageBookings", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "ManageBookings")">
+                    <i class="bi bi-ticket-perforated"></i>
+                    <span>Bookings</span>
+                </a>
+
+                <a href="@Url.Action("ManagePayments", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "ManagePayments")">
+                    <i class="bi bi-credit-card"></i>
+                    <span>Payments</span>
+                </a>
+
+                <a href="@Url.Action("ManageDiscounts", "Admin")"
+                   class="sidebar-link @activeClass( "Admin", "ManageDiscounts")">
+                    <i class="bi bi-percent"></i>
+                    <span>Manage Discounts</span>
+                </a>
+
+                <a href="@Url.Action("ManageLoyaltyPoints", "Admin")"
+                   class="sidebar-link @activeClass( "Admin", "ManageLoyaltyPoints")">
+                    <i class="bi bi-award"></i>
+                    <span>Loyalty Points</span>
+                </a>
+
+
+                <a href="@Url.Action("LoyaltyTransactions", "Admin")"
+                   class="sidebar-link @activeClass( "Admin", "LoyaltyTransactions")">
+                    <i class="bi bi-clock-history"></i>
+                    <span>Loyalty Transactions</span>
+                </a>
+
+
+                <a href="@Url.Action("LoyaltySettings", "Admin")"
+                   class="sidebar-link @activeClass( "Admin", "LoyaltySettings")">
+                    <i class="bi bi-gear"></i>
+                    <span>Loyalty Settings</span>
+                </a>
+
+
+                <div class="sidebar-label">REPORTS</div>
+
+                <a href="@Url.Action("Reports", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "Reports")">
+                    <i class="bi bi-bar-chart"></i>
+                    <span>Reports</span>
+                </a>
+
+                <div class="sidebar-label">PROFILE</div>
+
+                <a href="@Url.Action("AdminProfile", "Admin")"
+                   class="sidebar-link @activeClass("Admin", "AdminProfile")">
+                    <i class="bi bi-person-circle"></i>
+                    <span>My Profile</span>
+                </a>
+            }
+
+        </nav>
+
+        <!-- LOGOUT -->
+
+        <div class="sidebar-bottom">
+
+            <a href="@Url.Action("Logout", "Account")"
+               class="sidebar-link logout-link">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- MOBILE MENU -->
+
+        <button type="button"
+                class="menu-btn no-print mb-3"
+                onclick="toggleSidebar()">
+
+            <i class="bi bi-list"></i>
+            Menu
+
+        </button>
+
+        <!-- PAGE HEADER -->
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+            <div>
+
+                <h2 class="page-title">
+                    Reports & Analytics
+                </h2>
+
+                <p class="page-subtitle">
+                    Monitor users, bookings, payments, revenue and event performance.
+                </p>
+
+            </div>
+
+            <!-- PDF DOWNLOAD MENU -->
+
+            <div class="dropdown no-print">
+
+                <button class="btn btn-primary dropdown-toggle"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false">
+
+                    <i class="bi bi-file-pdf me-2"></i>
+                    Download PDF Reports
+
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+
+                    <li>
+                        <a class="dropdown-item"
+                           href="@Url.Action("ExportReport", "Admin", new {
+                               type = "ALL",
+                               startDate = Model.StartDate,
+                               endDate = Model.EndDate
+                           })">
+
+                            <i class="bi bi-file-earmark-pdf text-danger me-2"></i>
+                            Complete Admin Report
+
+                        </a>
+                    </li>
+
+                    <li><hr class="dropdown-divider" /></li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           href="@Url.Action("ExportReport", "Admin", new {
+                               type = "USERS",
+                               startDate = Model.StartDate,
+                               endDate = Model.EndDate
+                           })">
+
+                            <i class="bi bi-people me-2"></i>
+                            All Users
+
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           href="@Url.Action("ExportReport", "Admin", new {
+                               type = "CUSTOMERS",
+                               startDate = Model.StartDate,
+                               endDate = Model.EndDate
+                           })">
+
+                            <i class="bi bi-person me-2"></i>
+                            Customers
+
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           href="@Url.Action("ExportReport", "Admin", new {
+                               type = "ORGANIZERS",
+                               startDate = Model.StartDate,
+                               endDate = Model.EndDate
+                           })">
+
+                            <i class="bi bi-person-badge me-2"></i>
+                            Organizers
+
+                        </a>
+                    </li>
+
+                    <li><hr class="dropdown-divider" /></li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           href="@Url.Action("ExportReport", "Admin", new {
+                               type = "EVENTS",
+                               startDate = Model.StartDate,
+                               endDate = Model.EndDate
+                           })">
+
+                            <i class="bi bi-calendar-event me-2"></i>
+                            Events
+
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           href="@Url.Action("ExportReport", "Admin", new {
+                               type = "BOOKINGS",
+                               startDate = Model.StartDate,
+                               endDate = Model.EndDate
+                           })">
+
+                            <i class="bi bi-ticket-perforated me-2"></i>
+                            Bookings
+
+                        </a>
+                    </li>
+
+                    <li>
+                        <a class="dropdown-item"
+                           href="@Url.Action("ExportReport", "Admin", new {
+                               type = "PAYMENTS",
+                               startDate = Model.StartDate,
+                               endDate = Model.EndDate
+                           })">
+
+                            <i class="bi bi-credit-card me-2"></i>
+                            Payments
+
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+        <!-- ALERT MESSAGES -->
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show no-print"
+                 role="alert">
+
+                <i class="bi bi-exclamation-circle me-2"></i>
+
+                @TempData["ErrorMessage"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+
+            </div>
+        }
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show no-print"
+                 role="alert">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                @TempData["SuccessMessage"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+
+            </div>
+        }
+
+        <!-- DATE FILTER -->
+
+        <div class="content-card no-print">
+
+            <div class="d-flex align-items-center gap-2 mb-3">
+
+                <i class="bi bi-calendar-range text-primary fs-5"></i>
+
+                <h6 class="fw-bold mb-0">
+                    Filter Report Period
+                </h6>
+
+            </div>
+
+            <form method="get"
+                  action="@Url.Action("Reports", "Admin")">
+
+                <div class="row align-items-end g-3">
+
+                    <div class="col-md-4">
+
+                        <label class="form-label fw-semibold">
+                            Start Date
+                        </label>
+
+                        <input type="date"
+                               id="startDate"
+                               name="startDate"
+                               class="form-control filter-control"
+                               value="@(Model.StartDate.HasValue
+                                   ? Model.StartDate.Value.ToString("yyyy-MM-dd")
+                                   : "")" />
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label fw-semibold">
+                            End Date
+                        </label>
+
+                        <input type="date"
+                               id="endDate"
+                               name="endDate"
+                               class="form-control filter-control"
+                               value="@(Model.EndDate.HasValue
+                                   ? Model.EndDate.Value.ToString("yyyy-MM-dd")
+                                   : "")" />
+
+                    </div>
+
+                    <div class="col-md-4 d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-filter me-1"></i>
+                            Apply Filter
+
+                        </button>
+
+                        <a href="@Url.Action("Reports", "Admin")"
+                           class="btn btn-outline-secondary">
+
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+                       
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- REPORT PERIOD -->
+
+        <div class="mb-4 text-muted small">
+
+            <i class="bi bi-calendar3 me-1"></i>
+
+            Report period:
+
+            <strong class="text-dark">
+
+                @(Model.StartDate.HasValue
+                    ? Model.StartDate.Value.ToString("dd MMM yyyy")
+                    : "All dates")
+                -
+
+                @(Model.EndDate.HasValue
+                    ? Model.EndDate.Value.ToString("dd MMM yyyy")
+                    : "Present")
+
+            </strong>
+
+        </div>
+
+        <!-- BOOKING OVERVIEW -->
+
+        <h5 class="fw-bold mb-3">
+            <i class="bi bi-ticket-perforated text-primary me-2"></i>
+            Booking Overview
+        </h5>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-6 col-lg-3">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon">
+                        <i class="bi bi-ticket-perforated"></i>
+                    </div>
+
+                    <div class="stat-number">
+                        @Model.TotalBookings
+                    </div>
+
+                    <div class="stat-label">
+                        Total Bookings
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-lg-3">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon text-success">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+
+                    <div class="stat-number text-success">
+                        @Model.ConfirmedBookings
+                    </div>
+
+                    <div class="stat-label">
+                        Confirmed Bookings
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-lg-3">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon text-warning">
+                        <i class="bi bi-clock"></i>
+                    </div>
+
+                    <div class="stat-number text-warning">
+                        @Model.PendingBookings
+                    </div>
+
+                    <div class="stat-label">
+                        Pending Bookings
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-lg-3">
+
+                <div class="stat-card">
+
+                    <div class="stat-icon text-danger">
+                        <i class="bi bi-x-circle"></i>
+                    </div>
+
+                    <div class="stat-number text-danger">
+                        @Model.CancelledBookings
+                    </div>
+
+                    <div class="stat-label">
+                        Cancelled Bookings
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FINANCIAL OVERVIEW -->
+
+        <h5 class="fw-bold mb-3">
+            <i class="bi bi-cash-stack text-primary me-2"></i>
+            Financial Overview
+        </h5>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-lg-6">
+
+                <div class="stat-card h-100">
+
+                    <div class="stat-icon text-success">
+                        <i class="bi bi-currency-rupee"></i>
+                    </div>
+
+                    <div class="stat-number text-success">
+                        Rs. @Model.TotalRevenue.ToString("N2")
+                    </div>
+
+                    <div class="stat-label">
+                        Total Successful Payment Revenue
+                    </div>
+
+                    <div class="text-muted small mt-3">
+                        Revenue from successful payments during the selected period.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <div class="content-card h-100 mb-0">
+
+                    <h6 class="fw-bold mb-3">
+                        Payment Status Summary
+                    </h6>
+
+                    <div class="payment-row">
+
+                        <span class="payment-label">
+                            Total Payments
+                        </span>
+
+                        <span class="payment-value">
+                            @Model.TotalPayments
+                        </span>
+
+                    </div>
+
+                    <div class="payment-row">
+
+                        <span class="payment-label">
+                            Successful
+                        </span>
+
+                        <span class="payment-value text-success">
+                            @Model.SuccessfulPayments
+                        </span>
+
+                    </div>
+
+                    <div class="payment-row">
+
+                        <span class="payment-label">
+                            Pending
+                        </span>
+
+                        <span class="payment-value text-warning">
+                            @Model.PendingPayments
+                        </span>
+
+                    </div>
+
+                    <div class="payment-row">
+
+                        <span class="payment-label">
+                            Failed
+                        </span>
+
+                        <span class="payment-value text-danger">
+                            @Model.FailedPayments
+                        </span>
+
+                    </div>
+
+                    <div class="payment-row">
+
+                        <span class="payment-label">
+                            Refunded
+                        </span>
+
+                        <span class="payment-value text-primary">
+                            @Model.RefundedPayments
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- EVENT PERFORMANCE -->
+
+        <div class="content-card">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+                <div>
+
+                    <h5 class="report-section-title mb-1">
+                        <i class="bi bi-bar-chart-line text-primary me-2"></i>
+                        Event Performance
+                    </h5>
+
+                    <p class="text-muted small mb-0">
+                        Ticket sales and confirmed bookings for each event.
+                    </p>
+
+                </div>
+
+                <span class="badge bg-primary-subtle text-primary px-3 py-2">
+                    @(Model.EventPerformance == null
+                        ? 0
+                        : Model.EventPerformance.Count) Events
+                </span>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead>
+
+                        <tr>
+                            <th>Event ID</th>
+                            <th>Event Name</th>
+                            <th>Bookings</th>
+                            <th>Tickets Sold</th>
+                            <th>Ticket Sales</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @if (Model.EventPerformance != null &&
+                             Model.EventPerformance.Count > 0)
+                        {
+                            foreach (var item in Model.EventPerformance)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <span class="text-muted">
+                                            #@item.EventID
+                                        </span>
+                                    </td>
+
+                                    <td class="fw-semibold">
+                                        @item.EventName
+                                    </td>
+
+                                    <td>
+                                        @item.TotalBookings
+                                    </td>
+
+                                    <td>
+                                        @item.TicketsSold
+                                    </td>
+
+                                    <td class="fw-semibold text-success">
+                                        Rs. @item.TicketSales.ToString("N2")
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+
+                                <td colspan="5"
+                                    class="text-center py-5 text-muted">
+
+                                    <i class="bi bi-bar-chart fs-2 d-block mb-2"></i>
+
+                                    No event performance records found for this period.
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+
+        <div class="text-center text-muted small mt-4 mb-3">
+
+            <i class="bi bi-shield-check me-1"></i>
+
+            StarEvents Administration Report
+
+            <div class="mt-1">
+                Generated on @DateTime.Now.ToString("dd MMM yyyy")
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- JAVASCRIPT -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+        // MOBILE SIDEBAR
+
+        function toggleSidebar() {
+
+            document.getElementById("sidebar")
+                .classList.toggle("show");
+
+            document.getElementById("overlay")
+                .classList.toggle("show");
+
+        }
+
+        function closeSidebar() {
+
+            document.getElementById("sidebar")
+                .classList.remove("show");
+
+            document.getElementById("overlay")
+                .classList.remove("show");
+
+        }
+
+        // DATE VALIDATION
+
+        const startDateInput =
+            document.getElementById("startDate");
+
+        const endDateInput =
+            document.getElementById("endDate");
+
+        startDateInput.addEventListener("change", function () {
+
+            endDateInput.min = this.value;
+
+            if (endDateInput.value &&
+                endDateInput.value < this.value) {
+
+                endDateInput.value = "";
+
+            }
+
+        });
+
+        endDateInput.addEventListener("change", function () {
+
+            if (startDateInput.value &&
+                this.value < startDateInput.value) {
+
+                alert("End date cannot be earlier than start date.");
+
+                this.value = "";
+
+            }
+
+        });
+
+        if (startDateInput.value) {
+            endDateInput.min = startDateInput.value;
+        }
+
+    </script>
+
+</body>
+</html>
