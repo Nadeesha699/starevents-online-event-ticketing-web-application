@@ -141,7 +141,7 @@ namespace StarEvents.Controllers
                         accountService.RegisterCustomer(user, customer);
                 }
 
-                // Register Organizer
+                // Register Organizers
                 else if (user.Role == "ORGANIZER")
                 {
                     registered =
