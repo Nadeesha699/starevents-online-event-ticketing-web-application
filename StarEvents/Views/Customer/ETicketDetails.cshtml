@@ -1,4 +1,5 @@
-﻿@model StarEvents.Models.CustomerETicketViewModel
+﻿
+@model StarEvents.Models.CustomerETicketViewModel
 
 @{
     Layout = null;
@@ -26,55 +27,7 @@
             margin: 0;
         }
 
-        .sidebar {
-            width: 250px;
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            background: #fff;
-            border-right: 1px solid #e5e7eb;
-            padding: 25px 16px;
-        }
-
-        .brand {
-            font-size: 23px;
-            font-weight: 800;
-            color: #2563eb;
-            padding: 0 12px;
-            margin-bottom: 35px;
-        }
-
-        .sidebar-label {
-            color: #9ca3af;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            padding: 0 12px;
-            margin-bottom: 12px;
-        }
-
-        .sidebar a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px;
-            color: #64748b;
-            text-decoration: none;
-            border-radius: 8px;
-            margin-bottom: 5px;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-            .sidebar a:hover,
-            .sidebar a.active {
-                background: #eff6ff;
-                color: #2563eb;
-            }
-
         .main-content {
-            margin-left: 250px;
             padding: 35px;
         }
 
@@ -89,7 +42,7 @@
         }
 
         .ticket-header {
-            background: #1d4ed8;
+            background: linear-gradient(120deg, #123b91, #2563eb);
             color: #fff;
             padding: 28px;
         }
@@ -150,57 +103,64 @@
             font-weight: 800;
         }
 
-        @@media (max-width: 768px) {
-            .sidebar {
-                position: relative;
-                width: 100%;
-                height: auto;
-                padding: 15px;
+        .page-heading {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+
+            .btn-primary:hover {
+                background: #1d4ed8;
+                border-color: #1d4ed8;
             }
 
-            .brand {
-                margin-bottom: 15px;
-            }
-
-            .sidebar nav {
-                display: flex;
-                overflow-x: auto;
-                gap: 5px;
-            }
-
-            .sidebar a {
-                white-space: nowrap;
-            }
-
-            .sidebar-label {
-                display: none;
-            }
-
+        @@media(max-width: 768px) {
             .main-content {
-                margin-left: 0;
                 padding: 20px 15px;
+            }
+
+            .ticket-body {
+                padding: 20px;
+            }
+
+            .ticket-header {
+                padding: 22px;
+            }
+
+            .page-heading {
+                align-items: flex-start !important;
             }
         }
 
         @@media print {
-            body {
-                background: #fff;
+            @@page {
+                size: A4;
+                margin: 12mm;
             }
 
-            .sidebar,
+            body {
+                background: #fff !important;
+            }
+
             .page-actions {
                 display: none !important;
             }
 
             .main-content {
-                margin: 0;
-                padding: 0;
+                margin: 0 !important;
+                padding: 0 !important;
             }
 
             .ticket-paper {
-                box-shadow: none;
-                border: 1px solid #ccc;
-                max-width: 100%;
+                box-shadow: none !important;
+                border: 1px solid #ccc !important;
+                max-width: 100% !important;
+                margin: 0 auto !important;
+                break-inside: avoid;
             }
 
             .ticket-header {
@@ -209,56 +169,29 @@
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
+
+            .qr-section {
+                break-inside: avoid;
+            }
+
+            .qr-image {
+                width: 200px !important;
+            }
+
+            .ticket-body {
+                padding: 20px !important;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <aside class="sidebar">
-
-        <div class="brand">
-            <i class="bi bi-ticket-perforated-fill me-2"></i>StarEvents
-        </div>
-
-        <div class="sidebar-label">CUSTOMER ACCOUNT</div>
-
-        <nav>
-            <a href="@Url.Action("Index", "Customer")">
-                <i class="bi bi-grid"></i> Dashboard
-            </a>
-
-            <a href="@Url.Action("BrowseEvents", "Customer")">
-                <i class="bi bi-calendar-event"></i> Browse Events
-            </a>
-
-            <a href="@Url.Action("MyBookings", "Customer")">
-                <i class="bi bi-journal-check"></i> My Bookings
-            </a>
-
-            <a class="active" href="@Url.Action("MyETickets", "Customer")">
-                <i class="bi bi-qr-code"></i> My E-Tickets
-            </a>
-
-            <a href="@Url.Action("PaymentHistory", "Customer")">
-                <i class="bi bi-credit-card"></i> Payment History
-            </a>
-
-            <a href="@Url.Action("Profile", "Customer")">
-                <i class="bi bi-person-circle"></i> My Profile
-            </a>
-
-            <a href="@Url.Action("Logout", "Account")">
-                <i class="bi bi-box-arrow-right"></i> Logout
-            </a>
-        </nav>
-
-    </aside>
-
     <main class="main-content">
 
-        <div class="page-actions d-flex flex-wrap
-                    justify-content-between align-items-center mb-4 gap-2">
+        <!-- Page Heading -->
+        <div class="page-actions page-heading d-flex flex-wrap
+                    justify-content-between align-items-center mb-4 gap-3">
 
             <div>
                 <h3 class="fw-bold mb-1">E-Ticket Details</h3>
@@ -267,24 +200,28 @@
                 </p>
             </div>
 
-            <div class="d-flex gap-2">
+            <div class="d-flex gap-2 flex-wrap">
 
                 <a href="@Url.Action("MyETickets", "Customer")"
                    class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left me-1"></i>Back
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back
                 </a>
 
-                <button type="button"
-                        onclick="window.print()"
-                        class="btn btn-primary">
-                    <i class="bi bi-printer me-2"></i>Print Ticket
-                </button>
+                <a href="@Url.Action("DownloadETicketPDF", "Customer",
+                      new { id = Model.ETicketID })"
+                   class="btn btn-primary">
+                    <i class="bi bi-file-earmark-pdf me-2"></i>
+                    Download PDF
+                </a>
 
             </div>
         </div>
 
+        <!-- Ticket -->
         <div class="ticket-paper">
 
+            <!-- Ticket Header -->
             <div class="ticket-header">
 
                 <div class="d-flex justify-content-between
@@ -303,17 +240,21 @@
 
                     <div class="text-md-end">
                         <small class="opacity-75">TICKET CODE</small>
-                        <h5 class="fw-bold mb-0">@Model.TicketCode</h5>
+                        <h5 class="fw-bold mb-0">
+                            @Model.TicketCode
+                        </h5>
                     </div>
 
                 </div>
 
             </div>
 
+            <!-- Ticket Body -->
             <div class="ticket-body">
 
                 <div class="row g-4">
 
+                    <!-- Event Information -->
                     <div class="col-md-7">
 
                         <h4 class="fw-bold mb-4">
@@ -362,8 +303,7 @@
                             <div class="col-6">
                                 <div class="info-label">Start Time</div>
                                 <div class="info-value">
-                                    @DateTime.Today.Add(Model.StartTime)
-                                    .ToString("hh:mm tt")
+                                    @DateTime.Today.Add(Model.StartTime).ToString("hh:mm tt")
                                 </div>
                             </div>
 
@@ -372,6 +312,7 @@
                                 <div class="info-value">
                                     @Model.VenueName
                                 </div>
+
                                 <small class="text-muted">
                                     @Model.VenueLocation
                                 </small>
@@ -405,6 +346,7 @@
 
                     </div>
 
+                    <!-- QR Code -->
                     <div class="col-md-5">
 
                         <div class="qr-section">
@@ -443,6 +385,18 @@
         </div>
 
     </main>
+
+    <script>
+        function downloadTicketPDF() {
+            const originalTitle = document.title;
+
+            document.title = "StarEvents_Ticket_@Model.TicketCode";
+
+            window.print();
+
+            document.title = originalTitle;
+        }
+    </script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 

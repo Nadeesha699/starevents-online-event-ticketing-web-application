@@ -97,7 +97,6 @@
         }
 
         .main {
-            margin-left: 255px;
             min-height: 100vh;
         }
 
@@ -211,27 +210,8 @@
 </head>
 <body>
 
-    <aside class="sidebar">
-        <div class="brand">
-            <span class="brand-icon"><i class="bi bi-ticket-perforated-fill"></i></span>
-            <span>StarEvents</span>
-        </div>
-        <div class="menu-label">Organizer Menu</div>
-        <a href="@Url.Action("Dashboard","Organizer")" class="nav-link-custom"><i class="bi bi-grid"></i> Dashboard</a>
-        <a href="@Url.Action("ManageEvents","Organizer")" class="nav-link-custom"><i class="bi bi-calendar-event"></i> Manage My Events</a>
-        <a href="@Url.Action("ManageTickets","Organizer")" class="nav-link-custom active"><i class="bi bi-ticket-perforated"></i> Manage Tickets</a>
-        <a href="@Url.Action("ManageBookings","Organizer")" class="nav-link-custom"><i class="bi bi-journal-check"></i> Bookings</a>
-        <a href="@Url.Action("SalesReports","Organizer")" class="nav-link-custom"><i class="bi bi-graph-up"></i> Sales Reports</a>
-        <a href="@Url.Action("Profile","Organizer")" class="nav-link-custom"><i class="bi bi-person-circle"></i> My Profile</a>
-        <a href="@Url.Action("Logout","Account")" class="nav-link-custom"><i class="bi bi-box-arrow-left"></i> Logout</a>
-        <div class="sidebar-user"><i class="bi bi-person-circle me-2"></i>@organizerName<div class="small text-white-50 mt-1">Organizer Account</div></div>
-    </aside>
 
     <main class="main">
-        <header class="topbar">
-            <strong><i class="bi bi-ticket-perforated me-2"></i>Organizer Portal</strong>
-            <span class="small text-secondary"><i class="bi bi-person-circle me-1"></i>@organizerName</span>
-        </header>
 
         <div class="content">
             <a href="@Url.Action("ManageTickets","Organizer")" class="text-decoration-none small">

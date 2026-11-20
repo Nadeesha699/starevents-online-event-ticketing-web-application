@@ -1,10 +1,14 @@
 ﻿
 using System;
 using System.Collections.Generic;
-using System.Web.ApplicationServices;
+using System.IO;
 using System.Web.Mvc;
+using iTextSharp.text.pdf.draw;
+using iTextSharp.text.pdf;
+using iTextSharp.text;
 using StarEvents.Models;
 using StarEvents.Services;
+using System.Web;
 
 namespace StarEvents.Controllers
 {
@@ -708,5 +712,152 @@ namespace StarEvents.Controllers
 
 
 
+
+    [HttpGet]
+    public ActionResult DownloadETicketPDF(int id)
+    {
+        if (!IsCustomer())
+            return RedirectToAction("Login", "Account");
+
+        int customerID = GetCurrentCustomerID();
+
+        var ticket = eTicketService.GetETicketDetails(customerID, id);
+
+        if (ticket == null)
+            return HttpNotFound("E-Ticket not found.");
+
+        using (MemoryStream stream = new MemoryStream())
+        {
+            Document document = new Document(PageSize.A4, 40, 40, 40, 40);
+
+            PdfWriter.GetInstance(document, stream);
+
+            document.Open();
+
+            Font titleFont = FontFactory.GetFont(
+                FontFactory.HELVETICA_BOLD, 22,
+                new BaseColor(37, 99, 235));
+
+            Font headingFont = FontFactory.GetFont(
+                FontFactory.HELVETICA_BOLD, 14);
+
+            Font normalFont = FontFactory.GetFont(
+                FontFactory.HELVETICA, 11);
+
+            Font smallFont = FontFactory.GetFont(
+                FontFactory.HELVETICA, 9,
+                new BaseColor(100, 116, 139));
+
+            Paragraph title = new Paragraph("StarEvents", titleFont);
+            title.Alignment = Element.ALIGN_CENTER;
+            document.Add(title);
+
+            Paragraph subtitle = new Paragraph(
+                "Official Electronic Event Ticket",
+                smallFont);
+
+            subtitle.Alignment = Element.ALIGN_CENTER;
+            document.Add(subtitle);
+
+            document.Add(new Paragraph(" "));
+            document.Add(new LineSeparator());
+            document.Add(new Paragraph(" "));
+
+            Paragraph eventHeading = new Paragraph(
+                ticket.EventName ?? "Event",
+                headingFont);
+
+            eventHeading.Alignment = Element.ALIGN_CENTER;
+            document.Add(eventHeading);
+
+            document.Add(new Paragraph(" "));
+
+            PdfPTable table = new PdfPTable(2);
+            table.WidthPercentage = 100;
+            table.SetWidths(new float[] { 1f, 2f });
+
+            AddPDFRow(table, "Ticket Code", ticket.TicketCode, headingFont, normalFont);
+            AddPDFRow(table, "Ticket Type", ticket.TicketType, headingFont, normalFont);
+            AddPDFRow(table, "Ticket Status", ticket.TicketStatus, headingFont, normalFont);
+            AddPDFRow(table, "Event Date", ticket.EventDate.ToString("dd MMMM yyyy"), headingFont, normalFont);
+            AddPDFRow(table, "Start Time", DateTime.Today.Add(ticket.StartTime).ToString("hh:mm tt"), headingFont, normalFont);
+            AddPDFRow(table, "Venue", ticket.VenueName, headingFont, normalFont);
+            AddPDFRow(table, "Location", ticket.VenueLocation, headingFont, normalFont);
+            AddPDFRow(table, "Booking Reference", ticket.BookingReference, headingFont, normalFont);
+            AddPDFRow(table, "Issued Date", ticket.IssuedAt.ToString("dd MMM yyyy hh:mm tt"), headingFont, normalFont);
+
+            if (ticket.UsedAt.HasValue)
+            {
+                AddPDFRow(table, "Used Date",
+                    ticket.UsedAt.Value.ToString("dd MMM yyyy hh:mm tt"),
+                    headingFont, normalFont);
+            }
+
+            document.Add(table);
+
+            document.Add(new Paragraph(" "));
+            document.Add(new Paragraph("Entry QR Code", headingFont));
+            document.Add(new Paragraph(" "));
+
+            if (!string.IsNullOrWhiteSpace(ticket.QRCodeImageBase64))
+            {
+                byte[] qrBytes = Convert.FromBase64String(
+                    ticket.QRCodeImageBase64);
+
+                iTextSharp.text.Image qrImage =
+                    iTextSharp.text.Image.GetInstance(qrBytes);
+
+                qrImage.ScaleToFit(180f, 180f);
+                qrImage.Alignment = Element.ALIGN_CENTER;
+
+                document.Add(qrImage);
+            }
+
+            Paragraph footer = new Paragraph(
+                "Present this QR code at the event entrance. " +
+                "Each QR code is assigned to one individual ticket.",
+                smallFont);
+
+            footer.Alignment = Element.ALIGN_CENTER;
+
+            document.Add(new Paragraph(" "));
+            document.Add(footer);
+
+            document.Close();
+
+            string fileName = "StarEvents_Ticket_" +
+                ticket.TicketCode + ".pdf";
+
+            return File(
+                stream.ToArray(),
+                "application/pdf",
+                fileName);
+        }
     }
+
+    private void AddPDFRow(
+        PdfPTable table,
+        string label,
+        string value,
+        Font labelFont,
+        Font valueFont)
+    {
+        PdfPCell labelCell = new PdfPCell(
+            new Phrase(label, labelFont));
+
+        labelCell.Padding = 9;
+        labelCell.BackgroundColor = new BaseColor(239, 246, 255);
+
+        PdfPCell valueCell = new PdfPCell(
+            new Phrase(value ?? "-", valueFont));
+
+        valueCell.Padding = 9;
+
+        table.AddCell(labelCell);
+        table.AddCell(valueCell);
+    }
+
+
+
+}
 }
