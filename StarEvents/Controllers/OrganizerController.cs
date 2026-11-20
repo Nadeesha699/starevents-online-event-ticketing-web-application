@@ -995,7 +995,7 @@ public ActionResult ToggleTicketStatus(int id)
         }
 
 
-        // POST: Organizer/VerifyTicket
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult VerifyTicket(TicketVerificationViewModel model)
@@ -1007,13 +1007,18 @@ public ActionResult ToggleTicketStatus(int id)
                 return RedirectToAction("Login", "Account");
             }
 
-            int organizerUserID =
-                Convert.ToInt32(Session["UserID"]);
+            // Get the OrganizerID, NOT the UserID.
+            int organizerID = GetCurrentOrganizerID();
+
+            if (organizerID <= 0)
+            {
+                return RedirectToAction("Login", "Account");
+            }
 
             try
             {
                 model = ticketVerificationService.VerifyTicket(
-                    organizerUserID,
+                    organizerID,
                     model.QRCodeData
                 );
 
@@ -1030,6 +1035,7 @@ public ActionResult ToggleTicketStatus(int id)
                 return View("TicketVerificationResult", model);
             }
         }
+
 
     }
 }

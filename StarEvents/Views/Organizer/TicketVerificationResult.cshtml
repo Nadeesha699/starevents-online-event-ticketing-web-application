@@ -104,7 +104,6 @@
             }
 
         .main-content {
-            margin-left: 250px;
             padding: 35px;
         }
 
@@ -200,52 +199,14 @@
 
 <body>
 
-    <aside class="sidebar">
-
-        <div class="brand">
-            <i class="bi bi-ticket-perforated-fill me-2"></i>StarEvents
-        </div>
-
-        <div class="sidebar-label">ORGANIZER MENU</div>
-
-        <nav>
-            <a href="@Url.Action("Dashboard", "Organizer")">
-                <i class="bi bi-grid"></i> Dashboard
-            </a>
-
-            <a href="@Url.Action("ManageEvents", "Organizer")">
-                <i class="bi bi-calendar-event"></i> My Events
-            </a>
-
-            <a href="@Url.Action("ManageTickets", "Organizer")">
-                <i class="bi bi-ticket-perforated"></i> Manage Tickets
-            </a>
-
-            <a href="@Url.Action("ManageBookings", "Organizer")">
-                <i class="bi bi-journal-check"></i> Manage Bookings
-            </a>
-
-            <a class="active"
-               href="@Url.Action("ScanTickets", "Organizer")">
-                <i class="bi bi-qr-code-scan"></i> Scan Tickets
-            </a>
-
-            <a href="@Url.Action("SalesReports", "Organizer")">
-                <i class="bi bi-graph-up"></i> Sales Reports
-            </a>
-
-            <a href="@Url.Action("Profile", "Organizer")">
-                <i class="bi bi-person-circle"></i> My Profile
-            </a>
-
-            <a href="@Url.Action("Logout", "Account")">
-                <i class="bi bi-box-arrow-right"></i> Logout
-            </a>
-        </nav>
-
-    </aside>
 
     <main class="main-content">
+
+        <a href="@Url.Action("ScanTickets", "Organizer")"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back
+        </a>
 
         <div class="result-card">
 
